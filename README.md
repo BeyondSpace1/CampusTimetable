@@ -1,10 +1,10 @@
 # CampusTimetable
 
-[![Version](https://img.shields.io/badge/release-v2.1.0-12675f)](https://github.com/BeyondSpace1/CampusTimetable/releases/tag/v2.1.0) [![License](https://img.shields.io/badge/license-MIT-345488)](LICENSE) [![Contributions](https://img.shields.io/badge/contributions-welcome-7643aa)](CONTRIBUTING.md)
+[![Version](https://img.shields.io/badge/release-v2.2.0-12675f)](https://github.com/BeyondSpace1/CampusTimetable/releases/tag/v2.2.0) [![License](https://img.shields.io/badge/license-MIT-345488)](LICENSE) [![Contributions](https://img.shields.io/badge/contributions-welcome-7643aa)](CONTRIBUTING.md)
 
 **One weekly schedule for every lab, teacher and section.** Move a practical once and print the updated sheets from the same record. Runs locally with Python, Flask and SQLite.
 
-[Windows installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.1.0/CampusTimetable-2.1.0-Setup.exe) · [Project ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.1.0/CampusTimetable-2.1.0.zip) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/BeyondSpace1/CampusTimetable/issues/new)
+[Windows installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.0/CampusTimetable-2.2.0-Setup.exe) · [Project ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.0/CampusTimetable-2.2.0.zip) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/BeyondSpace1/CampusTimetable/issues/new)
 
 ## Try it in five minutes
 
@@ -13,12 +13,15 @@ Install Python 3.12 with pip, venv and Tk. First setup needs package access. Use
 <details open>
 <summary><strong>Windows · installer or ZIP</strong></summary>
 
-1. Run the unsigned installer and choose **CampusTimetable → Configure** in Start. Alternatively extract the ZIP to a writable folder and run **Setup.cmd**. Verify the release checksums first.
-2. Choose a username and a passphrase of at least 15 characters. Scan the private QR code and verify the current code. A manual key is available.
-3. Choose **Start server** in Start or run **Start.cmd**. Leave the console open.
-4. Open [your local portal](http://127.0.0.1:8765/) and sign in with the next code. Stop the server with Ctrl+C.
+[Step-by-step installer guide and folder map](INSTALL.md)
 
-The installer places files under %LOCALAPPDATA%\CampusTimetable. Uninstall leaves the database and virtual environment in place. Back up the whole folder while stopped before upgrading.
+1. Verify the unsigned EXE against the release checksums. Read the MIT license and choose **I agree** to continue or **Decline** to exit.
+2. Select a dedicated folder, choose the optional desktop shortcut and click **Install**.
+3. On **Finish**, open the installation folder and try the interactive demo. The demo requires only a browser. ZIP users can extract and open **Demo.html** directly.
+4. For persistent schedules, launch **CampusTimetable** from the desktop or Start menu, or run **Launch.cmd** from the extracted ZIP. Set up your administrator and scan the QR code.
+5. Leave the console open and sign in at [the local portal](http://127.0.0.1:8765/) with the next authenticator code. Stop the server with Ctrl+C.
+
+Back up your installation while stopped before upgrading. Uninstall retains local data and the virtual environment.
 
 </details>
 

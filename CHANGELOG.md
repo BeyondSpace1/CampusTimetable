@@ -1,3 +1,11 @@
+# v2.2.0 · Guided Windows installation
+
+- Accept the MIT license to proceed or decline to exit before installation.
+- Choose the destination and optional desktop shortcut.
+- Open the folder and try a standalone browser demo from the finish screen.
+- Launch.cmd guides first-time users through setup and starts the server on subsequent launches.
+- [Installation guide](INSTALL.md) covers setup, upgrades and troubleshooting.
+
 # v2.1.0 · First public pilot
 
 The 2.x line continues the private prototype. This release adds QR-based admin enrollment, a manual fallback and retriable verification to the account and timetable features of v2.0.

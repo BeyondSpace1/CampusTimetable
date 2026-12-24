@@ -1,22 +1,98 @@
 Unicode true
 !include "MUI2.nsh"
-Name "CampusTimetable 2.1.0"
-OutFile "CampusTimetable-2.1.0-Setup.exe"
+!include "LogicLib.nsh"
+Name "CampusTimetable 2.2.0"
+OutFile "CampusTimetable-2.2.0-Setup.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\CampusTimetable"
-VIProductVersion "2.1.0.0"
+InstallDirRegKey HKCU "Software\CampusTimetable" "Folder"
+VIProductVersion "2.2.0.0"
 VIAddVersionKey "ProductName" "CampusTimetable"
-VIAddVersionKey "FileDescription" "CampusTimetable per-user setup (Python required)"
-VIAddVersionKey "FileVersion" "2.1.0"
+VIAddVersionKey "FileDescription" "CampusTimetable per-user setup (Python required for server)"
+VIAddVersionKey "FileVersion" "2.2.0"
 VIAddVersionKey "LegalCopyright" "2026 BeyondSpace1 and contributors"
-!define MUI_WELCOMEPAGE_TEXT "Install CampusTimetable for the current Windows user. Install Python 3.12 with pip and Tk first. First setup needs internet access to install dependencies. After installation, use Configure in the Start menu to create an administrator."
-!insertmacro MUI_PAGE_WELCOME
+ShowInstDetails show
+
+!define MUI_LICENSEPAGE_BUTTON "I &agree"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "Choose I agree to continue. Decline closes setup without installing CampusTimetable."
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW LicenseShown
+!insertmacro MUI_PAGE_LICENSE "LICENSE"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW DirectoryShown
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Choose a dedicated writable folder. For an upgrade, stop the server and select the existing folder. The interactive demo needs only a browser. The server requires Python 3.12 with pip and Tk."
+!insertmacro MUI_PAGE_DIRECTORY
+!define MUI_COMPONENTSPAGE_TEXT_TOP "The application and demo are included. Choose whether to create a desktop shortcut for the current user."
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TEXT "Try the demo without an account or Python. Demo changes reset on reload. For saved schedules, use the desktop shortcut or Start menu to set up the server."
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "Open the installation folder"
+!define MUI_FINISHPAGE_RUN_FUNCTION OpenFolder
+!define MUI_FINISHPAGE_SHOWREADME
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "Try the interactive demo"
+!define MUI_FINISHPAGE_SHOWREADME_FUNCTION OpenDemo
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
-Section
+
+Function .onInit
+ IfSilent 0 +2
+ Abort
+FunctionEnd
+Function LicenseShown
+ GetDlgItem $0 $HWNDPARENT 2
+ SendMessage $0 ${WM_SETTEXT} 0 "STR:&Decline"
+FunctionEnd
+Function DirectoryShown
+ GetDlgItem $0 $HWNDPARENT 2
+ SendMessage $0 ${WM_SETTEXT} 0 "STR:Cancel"
+FunctionEnd
+Function CheckFolder
+ FindFirst $1 $2 "$INSTDIR\*.*"
+ IfErrors ok
+ again:
+ StrCmp $2 "" empty
+ StrCmp $2 "." more
+ StrCmp $2 ".." more
+ FindClose $1
+ Goto occupied
+ more:
+ FindNext $1 $2
+ IfErrors empty again
+ empty:
+ FindClose $1
+ Goto ok
+ occupied:
+ IfFileExists "$INSTDIR\Uninstall.exe" 0 reject
+ IfFileExists "$INSTDIR\seed.py" 0 reject
+ IfFileExists "$INSTDIR\server.py" 0 reject
+ IfFileExists "$INSTDIR\Start.cmd" 0 reject
+ MessageBox MB_YESNO|MB_ICONQUESTION "Update the application files in $INSTDIR? Stop the server and back up your data first. Your database will be retained." IDYES ok
+ Abort
+ reject:
+ MessageBox MB_ICONEXCLAMATION "Choose an empty folder or an existing CampusTimetable installation."
+ Abort
+ ok:
+ ClearErrors
+ SetOutPath "$INSTDIR"
+ IfErrors failed
+ GetTempFileName $0 "$INSTDIR"
+ IfErrors failed
+ Delete "$0"
+ Return
+ failed:
+ MessageBox MB_ICONEXCLAMATION "Cannot write here. Choose a folder you own."
+ Abort
+FunctionEnd
+Function OpenFolder
+ ExecShell "open" "$INSTDIR"
+FunctionEnd
+Function OpenDemo
+ ExecShell "open" "$INSTDIR\Demo.html"
+FunctionEnd
+Section "CampusTimetable and interactive demo" Core
+ SectionIn RO
  SetOutPath "$INSTDIR"
  File "index.html"
  File "welcome.html"
@@ -26,15 +102,46 @@ Section
  File "requirements.txt"
  File "Start.cmd"
  File "Setup.cmd"
+ File "Launch.cmd"
  File "README.md"
  File "LICENSE"
+ File "Demo.html"
+ File "INSTALL.md"
+ File "SECURITY.md"
+
  WriteUninstaller "$INSTDIR\Uninstall.exe"
+ WriteRegStr HKCU "Software\CampusTimetable" "Folder" "$INSTDIR"
  CreateDirectory "$SMPROGRAMS\CampusTimetable"
+ CreateShortcut "$SMPROGRAMS\CampusTimetable\CampusTimetable.lnk" "$INSTDIR\Launch.cmd"
  CreateShortcut "$SMPROGRAMS\CampusTimetable\Configure.lnk" "$INSTDIR\Setup.cmd"
  CreateShortcut "$SMPROGRAMS\CampusTimetable\Start server.lnk" "$INSTDIR\Start.cmd"
+ CreateShortcut "$SMPROGRAMS\CampusTimetable\Interactive demo.lnk" "$INSTDIR\Demo.html"
  CreateShortcut "$SMPROGRAMS\CampusTimetable\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+
 SectionEnd
+Section "Create desktop shortcut" Shortcut
+ CreateShortcut "$DESKTOP\CampusTimetable.lnk" "$INSTDIR\Launch.cmd"
+ WriteRegStr HKCU "Software\CampusTimetable" "Shortcut" "$INSTDIR"
+SectionEnd
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+ !insertmacro MUI_DESCRIPTION_TEXT ${Core} "Local scheduling server, setup scripts, source files and browser demo."
+ !insertmacro MUI_DESCRIPTION_TEXT ${Shortcut} "Start setup on first use and launch your local server afterward."
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
 Section "Uninstall"
+ ReadRegStr $0 HKCU "Software\CampusTimetable" "Shortcut"
+ StrCmp $0 "$INSTDIR" 0 +3
+ Delete "$DESKTOP\CampusTimetable.lnk"
+ DeleteRegValue HKCU "Software\CampusTimetable" "Shortcut"
+ ReadRegStr $0 HKCU "Software\CampusTimetable" "Folder"
+ StrCmp $0 "$INSTDIR" 0 skiplinks
+ DeleteRegValue HKCU "Software\CampusTimetable" "Folder"
+ Delete "$SMPROGRAMS\CampusTimetable\CampusTimetable.lnk"
+ Delete "$SMPROGRAMS\CampusTimetable\Configure.lnk"
+ Delete "$SMPROGRAMS\CampusTimetable\Start server.lnk"
+ Delete "$SMPROGRAMS\CampusTimetable\Interactive demo.lnk"
+ Delete "$SMPROGRAMS\CampusTimetable\Uninstall.lnk"
+ RMDir "$SMPROGRAMS\CampusTimetable"
+ skiplinks:
  Delete "$INSTDIR\index.html"
  Delete "$INSTDIR\welcome.html"
  Delete "$INSTDIR\server.py"
@@ -43,12 +150,12 @@ Section "Uninstall"
  Delete "$INSTDIR\requirements.txt"
  Delete "$INSTDIR\Start.cmd"
  Delete "$INSTDIR\Setup.cmd"
+ Delete "$INSTDIR\Launch.cmd"
  Delete "$INSTDIR\README.md"
  Delete "$INSTDIR\LICENSE"
+ Delete "$INSTDIR\Demo.html"
+ Delete "$INSTDIR\INSTALL.md"
+ Delete "$INSTDIR\SECURITY.md"
  Delete "$INSTDIR\Uninstall.exe"
- Delete "$SMPROGRAMS\CampusTimetable\Configure.lnk"
- Delete "$SMPROGRAMS\CampusTimetable\Start server.lnk"
- Delete "$SMPROGRAMS\CampusTimetable\Uninstall.lnk"
- RMDir "$SMPROGRAMS\CampusTimetable"
  RMDir "$INSTDIR"
 SectionEnd
