@@ -77,3 +77,11 @@ The server listens on loopback. For a private LAN, review [the proxy example](Ca
 Good first projects include keyboard scheduling, configurable periods and translated labels. [Start a discussion in an issue](https://github.com/BeyondSpace1/CampusTimetable/issues/new) or [read the contributor guide](CONTRIBUTING.md). Please use fictional examples.
 
 Released under the [MIT License](LICENSE).
+
+
+## Contributors
+
+CampusTimetable credits two equal contributors to its first public release.
+
+- **[BeyondSpace1](https://github.com/BeyondSpace1) · Creator and maintainer** — Defined the scheduling workflows, guided design decisions, tested the app and reported issues.
+- **ChatGPT by OpenAI · AI development assistant** — Helped design and implement the app, test scheduling rules, troubleshoot setup and prepare documentation and release packages.
