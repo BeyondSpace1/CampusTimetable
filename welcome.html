@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CampusTimetable | Timetable portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#142e48;font:16px Arial,sans-serif}main{display:grid;grid-template-columns:1.15fr 1fr;min-height:100vh}section,aside{padding:7vw;display:flex;flex-direction:column;justify-content:center}section{background:linear-gradient(150deg,#102842 35%,#114e58);color:white;position:relative}header{display:flex;align-items:center;gap:14px;font-weight:bold;line-height:1.45}header b{background:#c73351;padding:14px;font-size:23px;border-radius:10px}h1{font-size:clamp(40px,4.6vw,84px);letter-spacing:-.045em;line-height:1.03;margin:12vh 0 22px}p{line-height:1.6;color:#536778;margin:6px 0 20px}section p{color:#c0d5e4;max-width:415px}small{letter-spacing:1.5px;font-size:11px;font-weight:bold;color:#10716d}section small{color:#b3ddd7}form{max-width:425px;width:100%;margin:auto}h2{font-size:32px;letter-spacing:-1px;margin:15px 0 8px}nav{display:flex;background:#e2e9ef;border-radius:10px;padding:4px;margin:24px 0}button,input{font:inherit;border:1px solid #ced8df;border-radius:7px;padding:14px;width:100%;color:inherit}button{cursor:pointer;border:0;background:transparent;font-weight:bold;font-size:14px}button.active{background:white;box-shadow:0 1px 4px #142e4820}label{display:block;font-size:14px;font-weight:bold;margin:17px 0}input{margin-top:7px;font-weight:400}button[type=submit]{background:#086c65;color:white;margin:6px 0 16px}#msg{font-size:14px;color:#992945}[hidden]{display:none}figure{margin:32px 0 50px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px;max-width:440px}i{height:28px;border-radius:5px;background:#ffffff18}i:nth-child(4n+1){grid-column:span 2;background:#5bc7b4}i:nth-child(5n){background:#94b8de}i:nth-child(7n){background:#fac47c}@media(max-width:790px){main{display:block}h1,figure,section p{display:none}section{gap:18px}aside{padding:32px 7vw}}
+</style>
+<main><section><header><b>CT</b>CampusTimetable<br>Scheduling portal</header><h1>Campus<br>timetables</h1><p>Find a lab, check a teaching schedule or print the week for your section.</p><figure aria-hidden=true></figure><small>ROOMS · FACULTY · SECTIONS</small></section>
+<aside><form><small>TIMETABLE PORTAL</small><h2>Welcome back</h2><p id=info>Sign in with your campus timetable account.</p>
+<nav><button type=button class=active>Sign in</button><button type=button>Sign up</button></nav>
+<label>Username<input required name=name autocomplete=username maxlength=48></label>
+<label>Password<input required name=password type=password autocomplete=current-password maxlength=128></label>
+<label id=otp>Authenticator code · admins only<input name=otp autocomplete=one-time-code inputmode=numeric maxlength=6></label>
+<label id=invite hidden>Reviewer invitation<input name=invite autocomplete=off></label>
+<button type=submit>Sign in →</button><p id=msg role=status></p></form></aside></main>
+<script>
+const f=document.querySelector('form'),tabs=document.querySelectorAll('nav button'),msg=document.querySelector('#msg')
+document.querySelector('figure').innerHTML='<i></i>'.repeat(19)
+let signup=false
+function switchTo(s){
+ signup=s;tabs.forEach((b,i)=>b.classList.toggle('active',!!i===s))
+ document.querySelector('h2').textContent=s?'Create an account':'Welcome back'
+ document.querySelector('#info').textContent=s?'Use a one-time invitation and a password of at least 15 characters.':'Sign in with your campus timetable account.'
+ document.querySelector('#otp').hidden=s;document.querySelector('#invite').hidden=!s
+ f.elements.invite.required=s;f.elements.password.autocomplete=s?'new-password':'current-password'
+ f.querySelector('[type=submit]').textContent=s?'Create reviewer account →':'Sign in →';msg.textContent=''
+}
+tabs.forEach((b,i)=>b.onclick=()=>switchTo(!!i))
+f.onsubmit=async e=>{
+ e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true
+ try{let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-SIT':'1'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),op:signup?'signup':'login'})})
+ let d=await r.json();if(!r.ok){msg.textContent=d.error;return}
+ if(signup){switchTo(false);f.reset();msg.textContent='Account created. Sign in to continue.'}else location.replace('/')
+ }catch{msg.textContent='Connection interrupted. Please try again.'}finally{b.disabled=false}
+}
+</script></html>

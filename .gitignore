@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.exe
+*.zip
+*.log
+.env*
+schedule.json

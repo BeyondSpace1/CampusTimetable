@@ -1,0 +1,10 @@
+https://timetable.campus.example {
+    bind 192.168.1.20
+    tls /private/cert.pem /private/key.pem
+    @outside not remote_ip 192.168.1.0/24
+    respond @outside 403
+    encode gzip
+    reverse_proxy 127.0.0.1:8765 {
+        header_up X-SIT-IP {remote_host}
+    }
+}
