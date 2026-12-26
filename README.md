@@ -1,10 +1,10 @@
 # CampusTimetable
 
-[![Version](https://img.shields.io/badge/release-v2.2.1-12675f)](https://github.com/BeyondSpace1/CampusTimetable/releases/tag/v2.2.1) [![License](https://img.shields.io/badge/license-MIT-345488)](LICENSE) [![Contributions](https://img.shields.io/badge/contributions-welcome-7643aa)](CONTRIBUTING.md)
+[![Version](https://img.shields.io/badge/release-v2.2.2-12675f)](https://github.com/BeyondSpace1/CampusTimetable/releases/tag/v2.2.2) [![License](https://img.shields.io/badge/license-MIT-345488)](LICENSE) [![Contributions](https://img.shields.io/badge/contributions-welcome-7643aa)](CONTRIBUTING.md)
 
 **One weekly schedule for every lab, teacher and section.** Move a practical once and print the updated sheets from the same record. Runs locally with Python, Flask and SQLite.
 
-[Windows installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.1/CampusTimetable-2.2.1-Setup.exe) · [Project ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.1/CampusTimetable-2.2.1.zip) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/BeyondSpace1/CampusTimetable/issues/new)
+[Windows installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.2/CampusTimetable-2.2.2-Setup.exe) · [Project ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.2/CampusTimetable-2.2.2.zip) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/BeyondSpace1/CampusTimetable/issues/new)
 
 ## Try it in five minutes
 
@@ -41,9 +41,9 @@ Use the exact local URL printed in the console. Headless setup can display a pri
 
 ## Teaching hours and utilisation
 
-One occupied 50-minute period counts as **one teaching hour**. A two-period practical counts as two hours even when displayed in a merged cell. Simultaneous bookings in the same view count once per period. Lunch and unassigned shared activities do not add room hours.
+One occupied 50-minute period counts as **one teaching hour**. A two-period practical counts as two hours even when displayed in a merged cell. Simultaneous bookings in the same view count once per period. Count Monday through Friday only. Include displayed co-curricular activities, even without an explicit room assignment. Empty slots and lunch alone add no hours.
 
-**Weekly utilisation = total utilised hours ÷ 60 × 100.** The denominator is six days of ten periods. For example, 28 teaching hours give 46.7% utilisation. The screen and printed timetable use the same calculation.
+**Weekly utilisation = total utilised hours ÷ 60 × 100.** Weekly capacity stays at 60 even though Saturday is shown for reference only. For example, 37 weekday hours give 61.7% utilisation. The screen and printed timetable use the same calculation.
 
 ## Explore the demo
 
@@ -58,7 +58,7 @@ One occupied 50-minute period counts as **one teaching hour**. A two-period prac
 <details>
 <summary><strong>How scheduling works</strong></summary>
 
-The pilot uses Monday–Saturday, ten periods and semester codes II, IV and VI. Each slot covers 50 minutes. Use groups such as II-A, II-A1 or VI-@DS. Separate co-teachers with a slash. A dash marks an unassigned room or teacher. Shared activities appear on lab sheets without changing utilisation. Cross-elective membership requires manual review.
+The pilot uses Monday–Saturday, ten periods and semester codes II, IV and VI. Each slot covers 50 minutes. Use groups such as II-A, II-A1 or VI-@DS. Separate co-teachers with a slash. A dash marks an unassigned room or teacher. Weekday shared activities count on lab sheets. Cross-elective membership requires manual review.
 
 ```mermaid
 flowchart TD

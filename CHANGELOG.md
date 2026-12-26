@@ -1,3 +1,7 @@
+# v2.2.2 · Weekday utilisation
+
+Only Monday–Friday periods contribute to utilised hours. Include classes and displayed co-curricular activities once per occupied period, even when they coincide. Saturday stays visible and weekly capacity remains fixed at 60. This supersedes the v2.2.1 counting rule.
+
 # v2.2.1 · Teaching hours and weekly utilisation
 
 Daily and weekly totals count each occupied 50-minute period as one teaching hour. All timetable views, the offline demo and printouts show weekly utilisation as occupied hours divided by 60, expressed as a percentage. No database changes.
