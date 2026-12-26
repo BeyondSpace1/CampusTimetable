@@ -1,3 +1,7 @@
+# v2.2.1 · Teaching hours and weekly utilisation
+
+Daily and weekly totals count each occupied 50-minute period as one teaching hour. All timetable views, the offline demo and printouts show weekly utilisation as occupied hours divided by 60, expressed as a percentage. No database changes.
+
 # v2.2.0 · Guided Windows installation
 
 - Accept the MIT license to proceed or decline to exit before installation.

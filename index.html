@@ -74,7 +74,7 @@ function draw(){
  }
  let names={}
  $('title').textContent=(mode==='Faculty'?'Faculty · ':'')+v+(names[v]?'  /  '+names[v]:'')
- let html='<table><tr><th>Day<small>Periods</small></th>'+times.map((t,i)=>'<th>P'+(i+1)+'<small>'+t+'</small></th>').join('')+'</tr>',total=0
+ let html='<table><tr><th>Day<small>Hours</small></th>'+times.map((t,i)=>'<th>P'+(i+1)+'<small>'+t+'</small></th>').join('')+'</tr>',total=0
  days.forEach((day,d)=>{
  let count=0,line=''
  for(let p=1;p<=10;p++){
@@ -83,11 +83,12 @@ function draw(){
  if(cells.length)count++
  line+='<td data-d="'+d+'" data-p="'+p+'" class="'+(!cells.length&&lunch?'lunch':'')+'">'+(cells.map(r=>'<article data-id="'+r.id+'" draggable="'+data.admin+'" class="'+r.group.split('-')[0].toLowerCase()+'"><strong>'+(issues.some(i=>i.a==r||i.b==r)?'! ':'')+esc(r.course)+'</strong>'+esc([sec&&r.group.includes('@')?r.group.split('@')[1]===r.course?'':('@'+r.group.split('@')[1]):r.group,r.teacher,r.room].filter(x=>x&&x!==v&&x!=='-').join(' · '))+'</article>').join('')||(lunch?'Lunch':''))+activity(d,p)+'</td>'
  }
- total+=count;html+='<tr><th>'+day+'<small>'+count+' periods</small></th>'+line+'</tr>'
+ total+=count;html+='<tr><th>'+day+'<small>'+count+' h</small></th>'+line+'</tr>'
  })
  $('grid').innerHTML=html+'</table>'
- $('stats').textContent=total+' occupied periods · '+Math.floor(total*50/60)+'h '+total*50%60+'m'+(mode==='Rooms'?' · '+(total/60*100).toFixed(1)+'% of 60 slots':'')
- $('legend').textContent=(lab?'Shared activities are shown for context and excluded from lab utilisation. DTCL = Design Thinking and Creativity Lab. ':'')+(sec?'@ = parallel options for this semester. ':'')+'II · IV · VI   /   Each period is 50 minutes. '+(rows.some(r=>issues.some(i=>i.a==r||i.b==r))?'! Potential clash — verify before issue. ':'')+'Schedule · Revision '+data.version
+ const utilizedHours=total
+ $('stats').textContent='Total hours: '+utilizedHours+' / 60 · Utilisation: '+(utilizedHours/60*100).toFixed(1)+'%'
+ $('legend').textContent=(lab?'Shared activities are shown for context and excluded from lab utilisation. DTCL = Design Thinking and Creativity Lab. ':'')+(sec?'@ = parallel options for this semester. ':'')+'II · IV · VI   /   1 teaching hour = 1 occupied 50-minute period. '+(rows.some(r=>issues.some(i=>i.a==r||i.b==r))?'! Potential clash — verify before issue. ':'')+'Schedule · Revision '+data.version
  $('notice').textContent=sec?'Shared electives and specializations appear together. Confirm student group membership separately.':''
  if(merged){
   for(const row of document.querySelectorAll('#grid tr')){

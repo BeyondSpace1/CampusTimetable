@@ -1,13 +1,13 @@
-# CampusTimetable 2.2.0 for Windows
+# CampusTimetable 2.2.1 for Windows
 
-[Get the installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.0/CampusTimetable-2.2.0-Setup.exe) · [Get the ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.0/CampusTimetable-2.2.0.zip) · [Checksums](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.0/SHA256SUMS.txt)
+[Get the installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.1/CampusTimetable-2.2.1-Setup.exe) · [Get the ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.1/CampusTimetable-2.2.1.zip) · [Checksums](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.1/SHA256SUMS.txt)
 
 ## Install
 
 1. Download the EXE and SHA256SUMS.txt from the same release. The installer is unsigned. Run the following in PowerShell in Downloads and compare the result with the installer line. Stop if it differs.
 
    ```powershell
-   Get-FileHash .\CampusTimetable-2.2.0-Setup.exe -Algorithm SHA256
+   Get-FileHash .\CampusTimetable-2.2.1-Setup.exe -Algorithm SHA256
    ```
 
 2. Run the installer. Read the MIT license. **I agree** continues. **Decline** closes the wizard before installing any application files.
