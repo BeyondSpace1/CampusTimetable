@@ -39,6 +39,12 @@ Use the exact local URL printed in the console. Headless setup can display a pri
 
 </details>
 
+## Subject schedules on main
+
+Choose **Subjects** to see sessions by group or by day and time. Filter by semester and print the result in landscape. Related subjects can be selected together or individually. For example, SEC Tech, SEC test and SEC Tech Test are distinct. Where SEC Tech exists, its separate test option is available even before the first booking. Select it and use **+ Add session** as an administrator when the schedule is available.
+
+Scheduled periods include parallel sessions and Saturdays. Empty options do not reserve a room or add hours. The room utilisation rules below still apply. The v2.2.3 installer predates this feature.
+
 ## Teaching hours and utilisation
 
 One occupied 50-minute period counts as **one teaching hour**. A two-period practical counts as two hours even when displayed in a merged cell. Simultaneous bookings in the same view count once per period. Count Monday through Friday only. Cap each day at eight hours. The combined Sports / SRC / EDC / Innovation / Library block and Service Learning stay visible but contribute zero hours. A concurrent class or test still counts. PBL, mentoring and Hack-o-Week count as usual. Empty slots and lunch alone add no hours.
@@ -94,3 +100,4 @@ CampusTimetable credits two equal contributors to its first public release.
 
 - **[BeyondSpace1](https://github.com/BeyondSpace1) · Creator and maintainer** — Defined the scheduling workflows, guided design decisions, tested the app and reported issues.
 - **ChatGPT by OpenAI · AI development assistant** — Helped design and implement the app, test scheduling rules, troubleshoot setup and prepare documentation and release packages.
+

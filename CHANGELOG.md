@@ -1,3 +1,7 @@
+# Unreleased
+
+Add printable subject schedules, semester filters and sorting by time or group. Keep SEC Tech Test separate from SEC test. Unscheduled tests contribute no hours.
+
 # v2.2.3 · Eight-hour daily cap
 
 Exclude the combined Sports / SRC / EDC / Innovation / Library block and Service Learning from utilisation while retaining them on the schedule. Concurrent eligible bookings still count. Count up to eight hours per weekday and divide the weekly sum by 60.
@@ -28,3 +32,4 @@ The 2.x line continues the private prototype. This release adds QR-based admin e
 - Start with 33 fictional records. No campus records or accounts are distributed.
 
 The unsigned Windows installer requires Python 3.12 and first-run package access. The ZIP includes the same application and build source. Windows installation and campus LAN deployment still require on-device validation.
+

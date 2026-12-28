@@ -5,10 +5,14 @@
 @media print{header,nav,.ui,dialog,#notice{display:none!important}.print{display:block}body,main,#paper{background:white;width:100%;margin:0;padding:0;border:0;overflow:visible;color:black}body{font-size:10pt}table{min-width:0;margin:4mm 0}td,th,article,th small,small,footer,td.lunch{color:black!important;background:white!important;font-size:8pt}td,th{border:1px solid #555;height:16mm;padding:1px}article{border:0;padding:1px;line-height:1.2}article+article{border-top:1px dotted #777}h1{font-size:16pt}h2{font-size:14pt;margin-bottom:1mm}footer{font-size:9pt}#sign{margin-top:10mm;text-align:center}tr{break-inside:avoid}.dense article{font-size:7pt;line-height:1.05;padding:0;margin:1px}.dense td,.dense th{height:12mm}.dense #sign{margin-top:4mm}.dense article strong{display:inline}.dense article strong:after{content:' '}.dense table{margin:2mm 0}}
 .activity{display:block;background:#e2eff8;color:#154773;font-weight:bold;font-size:11px;line-height:1.16;padding:3px;overflow-wrap:anywhere}
 @media print{.activity{font-size:7pt;color:black;border:1px dotted #777;padding:1px}}
-</style>
+#paper.subject td,#paper.subject th{height:auto;padding:7px;overflow-wrap:anywhere}
+ .subject tr:nth-child(even){background:#f3f7fb}
+ .subject td button{padding:4px 10px;color:#096f69;font-weight:bold}
+ @media print{#paper.subject td,#paper.subject th{height:auto;padding:1mm;font-size:8pt;line-height:1.1}.subject tr{break-inside:avoid}.subject td button{display:inline!important;padding:0;border:none;color:black;font-size:8pt}.subject #sign{margin-top:3mm}.subject thead{display:table-header-group}}
+ </style>
 <header><b>CT</b><strong>CampusTimetable</strong><span class=push id=role></span><button hidden id=invite>Invite reviewer</button><button id=tickets></button><button id=login></button></header>
 <main><div class="line ui"><div><small>SCHEDULING PORTAL</small><h1>Weekly timetable</h1></div><button class=push onclick="refresh()">Refresh</button><button id=toggle>Show periods</button><button id=create class=primary onclick="edit()">+ Add session</button><button onclick="print()">Print / PDF</button></div>
-<nav><div id=tabs></div><select aria-label="Timetable" id=view onchange="draw()"></select><button id=alerts class=push onclick="audit()"></button></nav>
+<nav><div id=tabs></div><select aria-label="Timetable" id=view onchange="draw()"></select><span hidden id=filters><select aria-label="Semester" id=semester onchange="draw()"></select> <select aria-label="Sort by" id=order onchange="draw()"><option value=group>By group</option><option value=time>By day and time</option></select></span><button id=alerts class=push onclick="audit()"></button></nav>
 <div id=paper><center class=print><h2>CampusTimetable</h2>Weekly schedule</center>
 <div class=line><h1 id=title></h1><span id=stats class=push></span></div><div id=grid></div><footer id=legend></footer><div class=print id=sign>Timetable coordinator ____________________　　　　 Head of department ____________________</div></div>
 <p id=notice></p><small class=ui id=hint></small></main><dialog id=modal></dialog>
@@ -29,9 +33,64 @@ function clash(a,b){
 }
 function values(r){return mode==='Rooms'?[r.room]:mode==='Faculty'?parts(r):mode==='Sections'?[section(r.group)]:[r.group]}
 function opts(arr,sel){return arr.map(x=>'<option '+(x==sel?'selected':'')+'>'+esc(x)+'</option>').join('')}
+let subjects=[]
+const semesterOf=r=>r.group.split('-')[0]
+function subjectName(r){
+ return /^sec\s+tech\.?\s+test$/i.test(r.course.trim())?'SEC Tech Test':r.course
+}
+function subjectMenu(previous){
+ const names=[...new Set(data.rows.map(subjectName))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+ if(names.some(n=>/^sec tech\.?$/i.test(n))&&!names.includes('SEC Tech Test'))names.push('SEC Tech Test')
+ const families=new Map()
+ for(const name of names){
+  const root=name.replace(/(?:\s+(?:lab|test|tech)\.?)+$/i,'').toUpperCase()
+  if(!families.has(root))families.set(root,[])
+  families.get(root).push(name)
+ }
+ subjects=[]
+ for(const group of families.values()){
+  if(group.length>1)subjects.push(group)
+  for(const name of group)subjects.push([name])
+ }
+ const select=$('view')
+ select.replaceChildren()
+ for(const group of subjects){
+  const key=JSON.stringify(group)
+  select.add(new Option(group.join(' + '),key,false,key===previous))
+ }
+ const sem=$('semester'),old=sem.value
+ sem.replaceChildren(new Option('All semesters',''))
+ const order=['I','II','III','IV','V','VI','VII','VIII']
+ for(const s of [...new Set(data.rows.map(semesterOf))].sort((a,b)=>order.indexOf(a)-order.indexOf(b)))
+  sem.add(new Option('Semester '+s,s,false,s===old))
+ draw()
+}
+function subjectReport(){
+ const group=subjects[$('view').selectedIndex]||[],sem=$('semester').value
+ const rows=data.rows.filter(r=>group.includes(subjectName(r))&&(!sem||semesterOf(r)===sem))
+ const byTime=(a,b)=>a.day-b.day||a.start-b.start||a.group.localeCompare(b.group,'en',{numeric:true})
+ rows.sort($('order').value==='group'?(a,b)=>a.group.localeCompare(b.group,'en',{numeric:true})||byTime(a,b):byTime)
+ $('paper').className='subject'
+ $('title').textContent=(group.join(' + ')||'Subjects')+' · '+(sem?'Semester '+sem:'All semesters')
+ $('stats').textContent=rows.length+' sessions · '+rows.reduce((n,r)=>n+r.length,0)+' scheduled periods'
+ $('notice').textContent=data.admin?'Select a group to edit a session. Use Rooms to drag and drop.':'Select a group to suggest a change.'
+ $('legend').textContent='Periods include parallel bookings and Saturday. Room utilisation is calculated separately.  @ = shared option.  ! = potential clash.  Revision '+data.version
+ $('grid').innerHTML=rows.length?'<table><thead><tr>'+['Group','Subject','Day','Period','Time','Faculty','Room'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{
+  const end=r.start+r.length-1
+  const cells=[r.course,days[r.day],'P'+r.start+(end===r.start?'':'–P'+end),times[r.start-1].slice(0,5)+'–'+times[end-1].slice(-5),r.teacher,r.room]
+  return '<tr><td><button type="button">'+(issues.some(i=>i.a===r||i.b===r)?'! ':'')+esc(r.group)+'</button></td>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>'
+ }).join('')+'</tbody></table>':group.includes('SEC Tech Test')?'<p>No bookings for this selection. SEC Tech Test is separate from SEC test.</p>':'<p>No sessions for this selection.</p>'
+ $('grid').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>data.admin?edit(rows[i]):suggest(desc(rows[i])))
+}
+
 function menu(m,v){
  mode=m
- $('tabs').innerHTML=['Rooms','Faculty','Sections','Batches'].map(t=>'<button class="'+(m===t?'active':'')+'" onclick="menu(this.textContent)">'+t+'</button>').join(' ')
+ $('tabs').innerHTML=['Rooms','Faculty','Sections','Batches','Subjects'].map(t=>'<button class="'+(m===t?'active':'')+'" onclick="menu(this.textContent)">'+t+'</button>').join(' ')
+ const report=m==='Subjects'
+ $('filters').hidden=!report
+ $('toggle').hidden=report
+ $('hint').hidden=report
+ if(report)return subjectMenu(v)
  let choices=[...new Set(data.rows.flatMap(values))].filter(x=>x!='-'&&(m!='Batches'||section(x)!=x)&&(m!='Sections'||!x.includes('@'))).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
  $('view').innerHTML=opts(choices,v);draw()
 }
@@ -57,6 +116,7 @@ function countsForHours(r){
  return !['activities','sports/src/edc/innovation/library','service learning','service-learning'].includes(name)
 }
 function draw(){
+ if(mode==='Subjects')return subjectReport()
  $('toggle').textContent=merged?'Show periods':'Merge sessions'
 
  let v=$('view').value,sem=v.split('-')[0],sec=['Sections','Batches'].includes(mode)
@@ -149,7 +209,7 @@ $('tickets').onclick=async()=>{
 async function resolveTicket(code){await api('close',{code});$('tickets').click()}
 function edit(r,d=0,p=1){
  let v=$('view').value
- r=r||{id:0,day:d,start:p,length:1,group:['Sections','Batches'].includes(mode)?v:'',course:'',teacher:mode=='Faculty'?v:'',room:mode=='Rooms'?v:''}
+ r=r||{id:0,day:d,start:p,length:1,group:['Sections','Batches'].includes(mode)?v:'',course:mode==='Subjects'&&subjects[$('view').selectedIndex]?.length===1?subjects[$('view').selectedIndex][0]:'',teacher:mode=='Faculty'?v:'',room:mode=='Rooms'?v:''}
  show(r.id?'Edit session':'New session','<form id=editor><div class=line><label>Day<select name=day>'+opts(days,days[r.day])+'</select></label><label>Period<input name=start type=number min=1 max=10 value='+r.start+' required></label><label>Length<input name=length type=number min=1 max=10 value='+r.length+' required></label></div>'+['course','group','teacher','room'].map((k,i)=>'<label>'+['Subject','Section or batch · IV-A, IV-A1, VI-@DS','Faculty codes · separate with /','Room · LAB 6 or CL-101'][i]+'<input required maxlength=50 name='+k+' value="'+esc(r[k])+'"></label>').join('')+'<small>Use a dash for unassigned faculty or room.</small><p id=check></p><button id=save class=primary>Save session</button>'+(r.id?'<button type=button class=danger id=del>Delete</button>':'')+'</form>')
  let f=$('editor'),seq=0
  function get(){let a=Object.fromEntries(new FormData(f));return {...a,id:r.id,day:days.indexOf(a.day),start:+a.start,length:+a.length}}
@@ -165,3 +225,4 @@ let last=Date.now()
 setInterval(()=>{if(Date.now()-last>1800000)location.reload()},15000)
 refresh()
 </script>
+
