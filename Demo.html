@@ -64,6 +64,10 @@ async function refresh(){
 }
 let merged=true
 $('toggle').onclick=()=>{merged=!merged;draw()}
+function countsForHours(r){
+ const name=r.course.toLowerCase().replace(/\s+/g,' ').trim().replace(/\s*\/\s*/g,'/')
+ return !['activities','sports/src/edc/innovation/library','service learning','service-learning'].includes(name)
+}
 function draw(){
  $('toggle').textContent=merged?'Show periods':'Merge sessions'
 
@@ -72,10 +76,10 @@ function draw(){
  $('paper').className=sec?'dense':''
  const lab=mode==='Rooms'&&/^(LAB |PHY$|NANO$)/.test(v)
  const shared=lab?data.rows.filter(r=>r.room==='-'&&r.course!=='Library'):[]
- function activity(d,p){
+ function activity(entries){
   const labels=new Map()
-  for(const r of shared){
-   if(r.day!==d||p<r.start||p>=r.start+r.length)continue
+  for(const r of entries){
+
    const sem=r.group.split('-')[0]
    let label=({'Activities':'Sports / SRC / EDC / Innovation / Library','Mentoring':'Mentor–Mentee','Industry engagement':'Specialized Industry Engagement'})[r.course]||r.course
    if(sem==='II'&&['PBL','Hack-o-Week'].includes(label))label+=' / DTCL'
@@ -92,8 +96,9 @@ function draw(){
  for(let p=1;p<=10;p++){
  let cells=rows.filter(r=>r.day==d&&r.start<=p&&r.start+r.length>p)
  let lunch=p==((d===0&&(v==='LAB 7'||sec&&sem!='VI'))||(d===3&&sec&&v==='II-B')?6:5)
- const activities=activity(d,p)
- if(d<5 && (cells.length || activities))count++
+ const activeShared=shared.filter(r=>r.day===d && r.start<=p && p<r.start+r.length)
+ const activities=activity(activeShared)
+ if(d<5 && count<8 && (cells.some(countsForHours)||activeShared.some(countsForHours)))count++
  line+='<td data-d="'+d+'" data-p="'+p+'" class="'+(!cells.length&&lunch?'lunch':'')+'">'+(cells.map(r=>'<article data-id="'+r.id+'" draggable="'+data.admin+'" class="'+r.group.split('-')[0].toLowerCase()+'"><strong>'+(issues.some(i=>i.a==r||i.b==r)?'! ':'')+esc(r.course)+'</strong>'+esc([sec&&r.group.includes('@')?r.group.split('@')[1]===r.course?'':('@'+r.group.split('@')[1]):r.group,r.teacher,r.room].filter(x=>x&&x!==v&&x!=='-').join(' · '))+'</article>').join('')||(lunch?'Lunch':''))+activities+'</td>'
  }
  total+=count;html+='<tr><th>'+day+'<small>'+(d<5?count+' h':'Excluded')+'</small></th>'+line+'</tr>'
@@ -101,7 +106,7 @@ function draw(){
  $('grid').innerHTML=html+'</table>'
  const utilizedHours=total
  $('stats').textContent='Mon–Fri hours: '+utilizedHours+' / 60 · Utilisation: '+(utilizedHours/60*100).toFixed(1)+'%'
- $('legend').textContent=(lab?'DTCL = Design Thinking and Creativity Lab. ':'')+(sec?'@ = parallel options for this semester. ':'')+'II · IV · VI   /   Mon–Fri only. Each occupied 50-minute period counts once, including co-curricular activities. '+(rows.some(r=>issues.some(i=>i.a==r||i.b==r))?'! Potential clash — verify before issue. ':'')+'Schedule · Revision '+data.version
+ $('legend').textContent=(lab?'DTCL = Design Thinking and Creativity Lab. ':'')+(sec?'@ = parallel options for this semester. ':'')+'II · IV · VI   /   Mon–Fri · 1 period = 1 h · Max 8 h/day. Sports/SRC/EDC/Innovation/Library block and Service Learning excluded. '+(rows.some(r=>issues.some(i=>i.a==r||i.b==r))?'! Potential clash — verify before issue. ':'')+'Schedule · Revision '+data.version
  $('notice').textContent=sec?'Shared electives and specializations appear together. Confirm student group membership separately.':''
  if(merged){
   for(const row of document.querySelectorAll('#grid tr')){

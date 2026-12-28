@@ -1,15 +1,15 @@
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-Name "CampusTimetable 2.2.2"
-OutFile "CampusTimetable-2.2.2-Setup.exe"
+Name "CampusTimetable 2.2.3"
+OutFile "CampusTimetable-2.2.3-Setup.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\CampusTimetable"
 InstallDirRegKey HKCU "Software\CampusTimetable" "Folder"
-VIProductVersion "2.2.2.0"
+VIProductVersion "2.2.3.0"
 VIAddVersionKey "ProductName" "CampusTimetable"
 VIAddVersionKey "FileDescription" "CampusTimetable per-user setup (Python required for server)"
-VIAddVersionKey "FileVersion" "2.2.2"
+VIAddVersionKey "FileVersion" "2.2.3"
 VIAddVersionKey "LegalCopyright" "2026 BeyondSpace1 and contributors"
 ShowInstDetails show
 
