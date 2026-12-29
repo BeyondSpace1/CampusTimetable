@@ -1,3 +1,16 @@
+# v2.6.0-beta.3 · Drag-and-drop clash explanations
+
+Show overlapping teachers, rooms, sections and shared options. Correct same-batch previews.
+Also includes typo-tolerant chat search, session follow-ups and the experimental offline query model.
+
+# v2.6.0-beta.2 · Public sample cleanup
+
+Use neutral schedule headings and fictional examples throughout setup.
+
+# v2.6.0-beta.1 · Admin chat and exports
+
+Reviewed timetable edits, structured imports, local rescheduling, cross-platform launcher and Word and PDF exports. See CHAT.md for limits.
+
 # v2.3.0 · Weekly subject timetables
 
 Browse individual and combined subjects by semester in a Monday–Saturday grid. Parallel groups share a cell. Merged periods, editing, suggestions, drag and drop, and landscape printing work in the subject view. SEC Tech Test is distinct from SEC test. Subject totals count parallel bookings independently of room utilisation.

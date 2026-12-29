@@ -6,16 +6,18 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 import pyotp
 from waitress import serve
+import planner, chat, downloads
 from rules import clean, conflicts, check, field, records
 
 os.chdir(Path(__file__).resolve().parent)
 os.umask(0o077)
 app=Flask(__name__, static_folder=None)
-app.config['MAX_CONTENT_LENGTH']=16384
-origin=os.getenv('CAMPUS_ORIGIN','http://127.0.0.1:8765')
+app.config['MAX_CONTENT_LENGTH']=3*1024*1024
+filegate=threading.BoundedSemaphore(2)
+origin=os.getenv('SIT_ORIGIN','http://127.0.0.1:8765')
 lan=origin!='http://127.0.0.1:8765'
 if lan and not re.fullmatch(r'https://[a-z0-9.-]+(:[0-9]+)?',origin):
-    sys.exit('CAMPUS_ORIGIN must be a lowercase HTTPS origin without a trailing slash')
+    sys.exit('SIT_ORIGIN must be a lowercase HTTPS origin without a trailing slash')
 cookie='__Host-sit' if lan else 'sitlocal'
 hashpw=PasswordHasher(memory_cost=65536,parallelism=1,time_cost=3)
 slots=threading.BoundedSemaphore(2)
@@ -30,6 +32,10 @@ def init():
     c=db()
     c.executescript('''
     pragma journal_mode=WAL;
+    create table if not exists plan_rules(id integer primary key,body text);
+    insert or ignore into plan_rules values(1,'');
+    create table if not exists previews(token text primary key,owner text,expires integer,version integer,body text);
+    create table if not exists last_plan(id integer primary key,version integer,oldrows text,oldrules text,actor text);
     create table if not exists users(name text primary key,pw text,secret text,last integer default 0,active integer default 1);
     create table if not exists sessions(token text primary key,name text,issued integer,seen integer);
     create table if not exists invites(token text primary key,expires integer);
@@ -55,6 +61,7 @@ def event(c,user,op,detail=''):
 def fail(message,status=400):return jsonify(error=message),status
 @app.before_request
 def guard():
+    if request.path not in ('/chat','/download'):request.max_content_length=65536
     if request.host!=urlsplit(origin).netloc:return fail('Invalid host',403)
     if request.method=='POST' and (request.headers.get('Origin')!=origin or request.mimetype!='application/json' or request.headers.get('X-SIT')!='1'):
         return fail('Invalid origin or request',403)
@@ -65,7 +72,7 @@ def close(_):
     if 'c' in g:g.c.close()
 @app.after_request
 def headers(r):
-    r.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+g.get('nonce','none')+"'; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
+    r.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+g.get('nonce','none')+"'; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
     return r
 def current():
     return g.c.execute('select u.*,s.seen from sessions s join users u on u.name=s.name where token=? and u.active and s.issued>? and s.seen>?',(g.token,now()-28800,now()-1800)).fetchone()
@@ -116,6 +123,46 @@ def auth(c,q,op):
         r.set_cookie(cookie,token,httponly=True,secure=lan,samesite='Strict',path='/')
         return r
     finally:slots.release()
+@app.post('/download')
+def export_file():
+    from flask import Response
+    if not current():return fail('Sign in again',401)
+    if not filegate.acquire(False):return fail('Downloads busy. Retry shortly.',503)
+    try:
+        q=request.get_json()
+        typ=q['format']
+        check(typ in ('pdf','docx'))
+        buf=(downloads.pdf if typ=='pdf' else downloads.word)(q)
+        mime='application/pdf' if typ=='pdf' else 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        return Response(buf,mimetype=mime,headers={'Content-Disposition':'attachment; filename="Timetable.'+typ+'"'})
+    except ImportError:return fail('Document components unavailable. See CHAT.md.',503)
+    except ValueError as e:return fail(str(e))
+    except Exception:return fail('Could not export this view. Try Print / PDF.')
+    finally:filegate.release()
+
+@app.post('/chat')
+def talk():
+    u=current()
+    if not u or not u['secret']:return fail('Admin access required',403)
+    if not planner.gate.acquire(False):return fail('Planner busy. Try again shortly.',503)
+    try:
+        c=g.c;q=request.get_json()
+        s=c.execute('select * from schedule').fetchone()
+        if s['version']!=q['version']:return fail('Schedule changed. Refresh before continuing.',409)
+        rules=c.execute('select body from plan_rules where id=1').fetchone()[0]
+        answer=chat.request(q,json.loads(s['rows']),s['next'],rules)
+        if isinstance(answer,dict):return jsonify(answer)
+        result,nxt,newrules,reply=answer
+        if not reply['changes'] and newrules==rules:return jsonify(answer='No changes needed.',ids=[])
+        token=secrets.token_hex(24)
+        with c:
+            c.execute('delete from previews where owner=? or expires<?',(g.token,now()))
+            c.execute('insert into previews values(?,?,?,?,?)',(digest(token),g.token,now()+900,s['version'],json.dumps([result,nxt,newrules])))
+        return jsonify(**reply,token=token)
+    except ValueError as e:return fail(str(e)[:1500])
+    except (TypeError,IndexError,KeyError,AttributeError,OverflowError):return fail('Check the identifiers, days and numeric fields.')
+    finally:planner.gate.release()
+
 @app.post('/api')
 def api():
     c=g.c
@@ -128,6 +175,28 @@ def api():
             r=make_response(jsonify(ok=True))
             r.delete_cookie(cookie,secure=lan,httponly=True,samesite='Strict')
             return r
+        if op=='preview':
+            u=current()
+            if not u or not u['secret']:return fail('Admin access required',403)
+            s=c.execute('select * from schedule').fetchone()
+            if s['version']!=q['version']:return fail('Schedule changed. Refresh first.',409)
+            check(planner.gate.acquire(False),'Planner busy. Try again shortly.')
+            try:
+                old=json.loads(s['rows'])
+                result,nxt,method=planner.solve(old,s['next'],q['rules'],q['adds'])
+            finally:planner.gate.release()
+            saved_rules=q['rules']
+            offset=s['next']
+            for request_row in q['adds']:
+                if request_row.get('when','').strip():saved_rules+='\nlock | '+str(offset)
+                offset+=request_row['count']
+            planner.policy(saved_rules)
+            token=secrets.token_hex(24)
+            with c:
+                c.execute('delete from previews where owner=? or expires<?',(g.token,now()))
+                c.execute('insert into previews values(?,?,?,?,?)',(digest(token),g.token,now()+900,s['version'],json.dumps([result,nxt,saved_rules])))
+            previous={x['id']:x for x in old}
+            return jsonify(token=token,method=method,changes=[dict(before=previous.get(x['id']),after=x) for x in result if x!=previous.get(x['id'])])
         with c:
             if op not in ('read','check'):c.execute('begin immediate')
             u=current()
@@ -154,14 +223,39 @@ def api():
                 return jsonify(ok=True)
             s=c.execute('select * from schedule').fetchone()
             rows=json.loads(s['rows'])
+            rules=c.execute('select body from plan_rules where id=1').fetchone()[0]
+            if op in ('apply','undo'):
+                if s['version']!=q['version']:return fail('Schedule changed. Refresh and preview again.',409)
+                if op=='apply':
+                    plan=c.execute('select body from previews where token=? and owner=? and expires>? and version=?',(digest(q['token']),g.token,now(),s['version'])).fetchone()
+                    check(plan,'Expired or stale preview. Generate another.')
+                    result,nxt,newrules=json.loads(plan[0])
+                    planner.validate(result,planner.policy(newrules))
+                    c.execute('insert or replace into last_plan values(1,?,?,?,?)',(s['version']+1,s['rows'],rules,name))
+                else:
+                    prev=c.execute('select * from last_plan where version=?',(s['version'],)).fetchone()
+                    check(prev,'No plan to undo at this revision')
+                    result,nxt,newrules=json.loads(prev['oldrows']),s['next'],prev['oldrules']
+                    c.execute('delete from last_plan')
+                c.execute('update plan_rules set body=?',(newrules,))
+                c.execute('update schedule set rows=?,next=?,version=version+1 where id=1',(json.dumps(result),nxt))
+                c.execute('delete from previews')
+                event(c,name,op,s['version']+1)
+                return jsonify(ok=True)
             if op=='read':
                 tickets=[dict(t) for t in c.execute('select * from tickets order by closed,rowid desc limit 500')] if admin else []
-                return jsonify(version=s['version'],rows=rows,tickets=tickets[::-1],admin=admin,name=name)
+                return jsonify(rules=rules if admin else '',undo=bool(admin and c.execute('select 1 from last_plan where version=?',(s['version'],)).fetchone()),version=s['version'],rows=rows,tickets=tickets[::-1],admin=admin,name=name)
             check(op in ('check','save','delete'))
+            constraints=planner.policy(rules)
+            if op=='delete':check(q['id'] not in constraints[0],'Unlock this meeting first')
             if op!='delete':
                 r=clean(q['row'])
-                hits=conflicts(r,rows)
-                if op=='check':return jsonify(issues=hits)
+                policy_hits=planner.manual_issues(r,rows,constraints)
+                if op=='check':
+                    if q['version']!=s['version']:return fail('Timetable changed. Refresh and try again.',409)
+                    bookings=[y for y in rows if conflicts(r,[y])]
+                    return jsonify(issues=conflicts(r,bookings)+policy_hits,bookings=bookings,policy=policy_hits,row=r)
+                hits=conflicts(r,rows)+policy_hits
                 check(not hits,'Conflict with '+' / '.join(hits))
             if q['version']!=s['version']:return fail('Another admin saved changes. Refresh and review.',409)
             ident=q['id'] if op=='delete' else r['id']
@@ -198,6 +292,7 @@ def enroll(name,secret):
             if code.strip().lower()=='q':sys.exit('Cancelled. No account created.')
             if verify(code):return
             print('Check automatic time and try the next six digits from the same entry.')
+    if os.getenv('SIT_MANUAL_TOTP')=='1':return manual()
     try:
         import tkinter as tk
         from tkinter import ttk
@@ -289,7 +384,7 @@ if __name__=='__main__':
         except (KeyboardInterrupt,EOFError):sys.exit('Setup cancelled.')
         except sqlite3.IntegrityError:sys.exit('Username already exists. No changes saved.')
         except sqlite3.OperationalError:sys.exit('Unable to save. Check database permissions and retry.')
-        print('Administrator '+name+' created. Run Start.cmd and use the NEXT app code to sign in.' if cmd=='admin' else 'Account disabled.')
+        print('Administrator '+name+' created. Run the launcher and use the NEXT app code to sign in.' if cmd=='admin' else 'Account disabled.')
     else:
         print(origin,flush=True)
-        serve(app,host='127.0.0.1',port=8765,threads=8,connection_limit=160,channel_timeout=30,max_request_body_size=16384,max_request_header_size=16384)
+        serve(app,host='127.0.0.1',port=8765,threads=8,connection_limit=160,channel_timeout=30,max_request_body_size=3*1024*1024,max_request_header_size=65536)
