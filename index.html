@@ -8,13 +8,68 @@
 #paper.subject td{color:#164566;overflow-wrap:anywhere}
  .subject tr{break-inside:avoid}
  @media print{#paper.subject td,#paper.subject th{height:12mm;padding:1px;font-size:7pt}.subject article{font-size:7pt;line-height:1.05;margin:0;padding:1px}.subject #sign{margin-top:3mm}.subject th small{font-size:6.8pt}.subject table{margin:2mm 0}}
- </style>
-<header><b>CT</b><strong>CampusTimetable</strong><span class=push id=role></span><button hidden id=invite>Invite reviewer</button><button id=tickets></button><button id=login></button></header>
-<main><div class="line ui"><div><small>SCHEDULING PORTAL</small><h1>Weekly timetable</h1></div><button class=push onclick="refresh()">Refresh</button><button id=toggle>Show periods</button><button id=create class=primary onclick="edit()">+ Add session</button><button onclick="print()">Print / PDF</button></div>
+ #official{display:none}
+dialog:has(#planning){width:min(1120px,96vw);max-width:96vw;max-height:90vh;overflow:auto}
+#planning details,.request{margin:12px 0;padding:12px;border:1px solid #cdd6e1;border-radius:8px}
+#planning summary{font-weight:bold;cursor:pointer}
+#planning button{padding:7px 10px}
+#constraints{width:100%;font:14px monospace;margin-top:10px}
+#catalog{max-height:180px;overflow:auto}
+#catalog div{padding:3px}
+#proposal table{min-width:0}
+#proposal td{height:auto;padding:9px;color:#183452}
+.request{display:grid;grid-template-columns:1.5fr 1.3fr 1fr 1fr .8fr .8fr 1fr auto;gap:5px;align-items:end}
+.request input{display:block;width:100%;padding:7px}
+@media(max-width:850px){.request{grid-template-columns:1fr 1fr}}
+@media print{
+ @page{size:A4 landscape;margin:8mm 10mm}
+ body>*:not(#official){display:none!important}
+}
+@media screen{#official:not(:empty){position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;width:277mm}}
+@media all{
+ #official:not(:empty){display:block!important;color:black;font:9pt Calibri,Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #official .brand{display:flex;justify-content:center;text-align:center;align-items:center;gap:13mm;font-size:7pt;line-height:1.25}
+ .brand img{width:18mm;height:18mm;object-fit:contain}
+ .brand strong{font-size:13pt}.brand b{font-size:10pt}
+ #official table{min-width:0;width:100%;table-layout:fixed;margin:2mm 0;border-collapse:collapse}
+ #official td,#official th{border:1px solid #111;height:auto;padding:1mm .45mm;font-size:inherit;background:white!important;color:black;overflow-wrap:anywhere;line-height:1.12}
+ #official th{background:#c4c4c4!important;font-weight:normal}
+ #official .meta{width:83%}
+ #official .practice{width:71%;table-layout:auto}
+ #official .practice th{white-space:nowrap;padding:0.6mm 2mm}
+ #official .week th small{font-size:inherit}
+ #official .week tr{break-inside:avoid}
+ #official .week tbody tr{height:10mm}
+ #official article,#official .activity{padding:.4mm 0;margin:0;background:none!important;border:0;color:black;line-height:1.05;font-size:8pt}
+ #official article+article{border-top:1px dotted #777}
+ #official .approval{display:flex;justify-content:space-around;align-items:flex-end;text-align:center;margin-top:9mm;line-height:1.65;break-inside:avoid}
+ #official.compact,#official.tight{font-size:8pt}
+ #official:is(.compact,.tight) :is(td,th){padding:.45mm}
+ #official:is(.compact,.tight) :is(article,.activity){font-size:7pt;padding:.1mm}
+ #official:is(.compact,.tight) .week tbody tr{height:7mm}
+ #official.tight .brand{line-height:1.05}
+ #official.tight .approval{margin-top:4mm}
+ #official.tight table{margin:1mm 0}
+ #official.tight .week tbody tr{height:5mm}
+}
+dialog:has(#assistant){width:min(880px,96vw);max-width:96vw;max-height:94vh}
+#assistant .quick{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+#assistant button{padding:7px 10px;font-size:13px}
+#thread{height:42vh;overflow:auto;background:#f2f6fa;border-radius:10px;padding:12px;margin:10px 0}
+#thread div{width:fit-content;max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;line-height:1.55;margin-bottom:10px;border-radius:10px;background:white}
+#thread .mine{margin-left:auto;background:#174369;color:white}
+#thread .delta{border-left:4px solid #15877f}
+#composer{display:flex;gap:8px;margin:8px 0}
+#composer textarea{flex:1;min-width:0}
+#attachment{font-size:12px;padding:5px}
+</style>
+<header><b>CT</b><strong>Timetables</strong><span class=push id=role></span><button hidden id=invite>Invite reviewer</button><button id=tickets></button><button id=login></button></header>
+<main><div class="line ui"><div><small>CampusTimetable</small><h1>Weekly timetable</h1></div><button class=push onclick="refresh()">Refresh</button><button id=toggle>Show periods</button><button hidden id=chat onclick="chatPanel()">Admin chat</button><button hidden id=plan onclick="plannerPanel()">Planner</button><button id=create class=primary onclick="edit()">+ Add session</button><button onclick="print()">Print</button><button onclick="saveSheet('docx',this)">Word (.docx)</button><button onclick="saveSheet('pdf',this)">PDF</button></div>
 <nav><div id=tabs></div><select aria-label="Timetable" id=view onchange="draw()"></select><span hidden id=filters><select aria-label="Semester" id=semester onchange="draw()"></select> </span><button id=alerts class=push onclick="audit()"></button></nav>
-<div id=paper><center class=print><h2>CampusTimetable</h2>Weekly schedule</center>
+<div id=paper><center class=print>Weekly timetable</center>
 <div class=line><h1 id=title></h1><span id=stats class=push></span></div><div id=grid></div><footer id=legend></footer><div class=print id=sign>Timetable coordinator ____________________　　　　 Head of department ____________________</div></div>
 <p id=notice></p><small class=ui id=hint></small></main><dialog id=modal></dialog>
+<aside id=official></aside>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const days='Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '),times='09:05–09:55 09:55–10:45 10:50–11:40 11:40–12:30 12:30–13:20 13:20–14:10 14:10–15:00 15:00–15:50 15:55–16:45 16:45–17:35'.split(' ')
@@ -28,7 +83,7 @@ function parts(r){return r.teacher.toUpperCase().split('/')}
 function section(g){return g.includes('@')?g:g.replace(/[12]$/,'')}
 function clash(a,b){
  if(a.id===b.id||a.day!==b.day||a.start>=b.start+b.length||b.start>=a.start+a.length)return ''
- return [a.room!='-'&&a.room===b.room&&'Room',parts(a).some(t=>t!='-'&&parts(b).includes(t))&&'Faculty',(section(a.group)==b.group||section(b.group)==a.group)&&'Section'].filter(Boolean).join(', ')
+ return [a.room!='-'&&a.room===b.room&&'Room',parts(a).some(t=>t!='-'&&parts(b).includes(t))&&'Faculty',(section(a.group)==b.group||section(b.group)==a.group||(semesterOf(a)===semesterOf(b)&&a.group.includes("@")!==b.group.includes("@")))&&'Section'].filter(Boolean).join(', ')
 }
 function values(r){return mode==='Rooms'?[r.room]:mode==='Faculty'?parts(r):mode==='Sections'?[section(r.group)]:[r.group]}
 function opts(arr,sel){return arr.map(x=>'<option '+(x==sel?'selected':'')+'>'+esc(x)+'</option>').join('')}
@@ -118,7 +173,7 @@ async function refresh(){
  $('invite').hidden=!data.admin
  $('tickets').textContent=data.admin?'Tickets ('+data.tickets.filter(t=>!t.closed).length+')':'Suggest change'
  $('role').textContent=data.name+' · '+(data.admin?'Administrator':'Reviewer')
- $('create').hidden=!data.admin
+ $('chat').hidden=$('plan').hidden=$('create').hidden=!data.admin
  $('hint').textContent=(data.admin?'Drag a session to move it, click to edit or select an empty cell to add. ':'Select a session to suggest a change. ' )+'Blank cells mean no recorded booking. @ groups are shared options. Lunch shading is indicative.'
  menu(mode,v)
 }
@@ -136,7 +191,7 @@ function draw(){
  let rows=data.rows.filter(r=>values(r).includes(v)||sec&&(r.group===section(v)||r.group.startsWith(sem+'-@')))
  $('paper').className=sec?'dense':''
  const lab=mode==='Rooms'&&/^(LAB |PHY$|NANO$)/.test(v)
- const shared=lab?data.rows.filter(r=>r.room==='-'&&r.course!=='Library'):[]
+ const shared=lab&&/^LAB (?:[1-9]|1[1-4])$|^(PHY|NANO)$/.test(v)?data.rows.filter(r=>r.room==='-'&&!r.group.includes(':')&&r.course!=='Library'):[]
  function activity(entries){
   const labels=new Map()
   for(const r of entries){
@@ -160,14 +215,14 @@ function draw(){
  const activeShared=shared.filter(r=>r.day===d && r.start<=p && p<r.start+r.length)
  const activities=activity(activeShared)
  if(d<5 && count<8 && (cells.some(countsForHours)||activeShared.some(countsForHours)))count++
- line+='<td data-d="'+d+'" data-p="'+p+'" class="'+(!cells.length&&lunch?'lunch':'')+'">'+(cells.map(r=>'<article data-id="'+r.id+'" draggable="'+data.admin+'" class="'+r.group.split('-')[0].toLowerCase()+'"><strong>'+(issues.some(i=>i.a==r||i.b==r)?'! ':'')+esc(r.course)+'</strong>'+esc([sec&&r.group.includes('@')?r.group.split('@')[1]===r.course?'':('@'+r.group.split('@')[1]):r.group,r.teacher,r.room].filter(x=>x&&x!==v&&x!=='-').join(' · '))+'</article>').join('')||(lunch?'Lunch':''))+activities+'</td>'
+ line+='<td data-d="'+d+'" data-p="'+p+'" class="'+(!cells.length&&lunch?'lunch':'')+'">'+(cells.map(r=>'<article data-id="'+r.id+'" draggable="'+data.admin+'" class="'+esc(semesterOf(r).toLowerCase())+'"><strong>'+(issues.some(i=>i.a==r||i.b==r)?'! ':'')+esc(r.course)+'</strong>'+esc([sec&&r.group.includes('@')?r.group.split('@')[1]===r.course?'':('@'+r.group.split('@')[1]):r.group,r.teacher,r.room].filter(x=>x&&x!==v&&x!=='-').join(' · '))+'</article>').join('')||(lunch?'Lunch':''))+activities+'</td>'
  }
  total+=count;html+='<tr><th>'+day+'<small>'+(d<5?count+' h':'Excluded')+'</small></th>'+line+'</tr>'
  })
  $('grid').innerHTML=html+'</table>'
  const utilizedHours=total
  $('stats').textContent='Mon–Fri hours: '+utilizedHours+' / 60 · Utilisation: '+(utilizedHours/60*100).toFixed(1)+'%'
- $('legend').textContent=(lab?'DTCL = Design Thinking and Creativity Lab. ':'')+(sec?'@ = parallel options for this semester. ':'')+'II · IV · VI   /   Mon–Fri · 1 period = 1 h · Max 8 h/day. Sports/SRC/EDC/Innovation/Library block and Service Learning excluded. '+(rows.some(r=>issues.some(i=>i.a==r||i.b==r))?'! Potential clash — verify before issue. ':'')+'Schedule · Revision '+data.version
+ $('legend').textContent=(lab?'DTCL = Design Thinking and Creativity Lab. ':'')+(sec?'@ = parallel options for this semester. ':'')+'Mon–Fri · 1 period = 1 h · Max 8 h/day. Sports/SRC/EDC/Innovation/Library block and Service Learning excluded. '+(rows.some(r=>issues.some(i=>i.a==r||i.b==r))?'! Potential clash — verify before issue. ':'')+'Schedule · Revision '+data.version
  $('notice').textContent=sec?'Shared electives and specializations appear together. Confirm student group membership separately.':''
  if(merged){
   for(const row of document.querySelectorAll('#grid tr')){
@@ -226,7 +281,7 @@ async function resolveTicket(code){await api('close',{code});$('tickets').click(
 function edit(r,d=0,p=1){
  let v=$('view').value
  r=r||{id:0,day:d,start:p,length:1,group:['Sections','Batches'].includes(mode)?v:'',course:mode==='Subjects'&&subjects[$('view').selectedIndex]?.length===1?subjects[$('view').selectedIndex][0]:'',teacher:mode=='Faculty'?v:'',room:mode=='Rooms'?v:''}
- show(r.id?'Edit session':'New session','<form id=editor><div class=line><label>Day<select name=day>'+opts(days,days[r.day])+'</select></label><label>Period<input name=start type=number min=1 max=10 value='+r.start+' required></label><label>Length<input name=length type=number min=1 max=10 value='+r.length+' required></label></div>'+['course','group','teacher','room'].map((k,i)=>'<label>'+['Subject','Section or batch · IV-A, IV-A1, VI-@DS','Faculty codes · separate with /','Room · LAB 6 or CL-101'][i]+'<input required maxlength=50 name='+k+' value="'+esc(r[k])+'"></label>').join('')+'<small>Use a dash for unassigned faculty or room.</small><p id=check></p><button id=save class=primary>Save session</button>'+(r.id?'<button type=button class=danger id=del>Delete</button>':'')+'</form>')
+ show(r.id?'Edit session':'New session','<form id=editor><div class=line><label>Day<select name=day>'+opts(days,days[r.day])+'</select></label><label>Period<input name=start type=number min=1 max=10 value='+r.start+' required></label><label>Length<input name=length type=number min=1 max=10 value='+r.length+' required></label></div>'+['course','group','teacher','room'].map((k,i)=>'<label>'+['Subject','Group · IV-A, IV-A1, ECE:III-A, VI-@DS','Faculty codes · separate with /','Room · LAB 6 or CL-101'][i]+'<input required maxlength=50 name='+k+' value="'+esc(r[k])+'"></label>').join('')+'<small>Use a dash for unassigned faculty or room.</small><p id=check></p><button id=save class=primary>Save session</button>'+(r.id?'<button type=button class=danger id=del>Delete</button>':'')+'</form>')
  let f=$('editor'),seq=0
  function get(){let a=Object.fromEntries(new FormData(f));return {...a,id:r.id,day:days.indexOf(a.day),start:+a.start,length:+a.length}}
  f.oninput=async()=>{let i=++seq;let button=f.querySelector('#save'),msg=f.querySelector('#check');button.disabled=true
@@ -239,6 +294,187 @@ function edit(r,d=0,p=1){
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 let last=Date.now()
 setInterval(()=>{if(Date.now()-last>1800000)location.reload()},15000)
+function plannerPanel(){
+ const catalog=[...data.rows].sort((a,b)=>a.id-b.id)
+ show('Plan changes',`<div id="planning">
+ <p>Enter new meetings or change the rules. Leave requests empty to repair existing clashes. The current schedule stays live until you approve a preview.</p>
+ <div class="line"><b>New meetings</b><button id="another">+ Add request</button></div>
+ <section id="requests"></section>
+ <small>Use II-A for CSE or ECE:III-A for another department. Use the same faculty and room codes across departments. A blank slot lets the planner choose a weekday. Fixed slots use one meeting and add a lock until removed.</small>
+ <details><summary>Current bookings and lock IDs</summary><input id="findrow" placeholder="Filter by ID, room, course or section"><div id="catalog"></div></details>
+ <details open><summary>Availability, eligibility and locks</summary>
+ <p>One rule per line. Enter the last period inclusively. Commas separate alternatives. A slash means co-teaching. Eligibility lists replace the allowed choices for that subject in the department.</p>
+ <div class="line" id="example"></div>
+ <textarea id="constraints" rows="5" aria-label="Rules" placeholder="No restrictions added"></textarea></details>
+ <p>Room-free activities and existing tests stay fixed. Shared @ options block regular classes in that cohort. Confirm enrolment, capacity and equipment suitability before approving. Only declared resources are checked.</p>
+ <div class="line"><button id="solve" class="primary">Preview timetable</button>${data.undo?'<button id="rollback">Undo last plan</button>':''}<span id="planstatus" role="status"></span></div>
+ <section id="proposal"></section></div>`)
+ const panel=$('planning'), rules=$('constraints'), output=$('proposal'), status=$('planstatus')
+ rules.value=data.rules||''
+ const reset=()=>{output.replaceChildren();status.textContent=''}
+ panel.oninput=reset
+ const examples={'Close periods':'closed | Sat 9 | 10','Block faculty':'faculty | T01 | Wed 2 | 4','Block room':'room | LAB 6 | Mon 1 | 3','Block group':'group | ECE:III-A | Fri 6 | 8','Eligible rooms':'rooms | CSE | Robotics | LAB 6, LAB 7','Eligible faculty':'teachers | ECE | Circuits | JK, LM'}
+ function insert(line){rules.value+=(rules.value&&!rules.value.endsWith('\n')?'\n':'')+line;rules.focus();reset()}
+ for(const [label,line] of Object.entries(examples)){
+  const button=document.createElement('button');button.textContent='+ '+label;button.onclick=()=>insert(line);$('example').append(button)
+ }
+ function list(){
+  const needle=$('findrow').value.toLowerCase()
+  $('catalog').innerHTML=catalog.filter(r=>('#'+r.id+' '+desc(r)).toLowerCase().includes(needle)).map(r=>'<div><button data-lock="'+r.id+'">Lock #'+r.id+'</button> '+esc(desc(r))+'</div>').join('')
+ }
+ $('findrow').oninput=e=>{e.stopPropagation();list()};list()
+ $('catalog').onclick=e=>{if(e.target.dataset.lock)insert('lock | '+e.target.dataset.lock)}
+ $('another').onclick=()=>{
+  const f=document.createElement('form');f.className='request'
+  f.innerHTML=[['course','Subject','Circuits'],['group','Group','ECE:III-A'],['teacher','Faculty','JK'],['room','Room','LAB 15'],['length','Periods','1'],['count','Per week','1'],['when','Fixed slot','Auto']].map(([k,label,ph])=>'<label>'+label+'<input name="'+k+'" maxlength="50" placeholder="'+ph+'" '+(k==='when'?'':'required ')+(['length','count'].includes(k)?'type=number min=1 max='+ (k==='length'?8:6)+' value=1':'')+'></label>').join('')+'<button type=button aria-label="Remove request">Remove</button>'
+  f.onsubmit=e=>e.preventDefault();f.querySelector('button').onclick=()=>{f.remove();reset()}
+  $('requests').append(f);reset();f.elements.course.focus()
+ }
+ const version=data.version
+ async function publish(op,token){
+  if(!confirm(op==='undo'?'Restore the previous schedule and rules? Earlier conflicts may return.':'Apply these changes and planning rules to the live schedule?'))return
+  try{await api(op,{token,version});$('modal').close();await refresh()}catch(e){status.textContent=e.message}
+ }
+ if($('rollback'))$('rollback').onclick=()=>publish('undo')
+ $('solve').onclick=async()=>{
+  let adds=[]
+  for(const f of panel.querySelectorAll('form')){
+   if(!f.reportValidity())return
+   const a=Object.fromEntries(new FormData(f))
+   adds.push({...a,length:+a.length,count:+a.count})
+  }
+  reset();status.textContent='Checking the timetable…'
+  const controls=panel.querySelectorAll('button,input,textarea')
+  controls.forEach(x=>x.disabled=true)
+  try{
+   const res=await api('preview',{version,rules:rules.value,adds})
+   if(!panel.isConnected)return
+   status.textContent=res.method+' · '+res.changes.length+' changes · no recorded clashes'
+   function slot(r){return r?esc(days[r.day]+' P'+r.start+(r.length>1?'–'+(r.start+r.length-1):'')+' · '+r.room+' · '+r.teacher):'New'}
+   output.innerHTML=(res.changes.length?'<table><thead><tr><th>Session</th><th>Current</th><th>Proposed</th></tr></thead><tbody>'+res.changes.map(({before,after:r})=>'<tr><td>#'+r.id+' '+esc(r.group+' · '+r.course)+'</td><td>'+slot(before)+'</td><td>'+slot(r)+'</td></tr>').join('')+'</tbody></table>':'')+(res.changes.length||rules.value!==data.rules?'<button id="approve" class="primary">Apply plan and rules</button>':'No changes required.')
+   if($('approve'))$('approve').onclick=()=>publish('apply',res.token)
+   output.scrollIntoView({block:'nearest'})
+  }catch(e){status.textContent=e.message}finally{controls.forEach(x=>x.disabled=false)}
+ }
+}
+function buildPrint(){
+ const table=$('grid').querySelector('table').cloneNode(true)
+ const all=[...table.rows],head=all.shift()
+ const selected=new Set([...table.querySelectorAll('article')].map(el=>+el.dataset.id))
+ const rows=data.rows.filter(r=>selected.has(r.id))
+ const sems=[...new Set(rows.map(semesterOf))].sort((a,b)=>a.localeCompare(b))
+ const v=$('view').value,lab=mode==='Rooms'&&/^LAB \d+$/.test(v)
+ let id=lab?v.slice(4).padStart(2,'0'):''
+ const title=lab?'Lab-'+id+'-Timetable':$('title').textContent
+ const name=lab?'Computer Lab'+'-'+id:title
+ const stats=$('stats').textContent
+ const practice=sems.map((sem,i)=>{
+  const list=[...new Set(rows.filter(x=>semesterOf(x)===sem).map(x=>x.course))].sort()
+  return '<tr><th>'+(i+1)+'.</th><td>—</td><td>'+esc(list.join(', '))+'</td><td>'+esc(sem)+'</td></tr>'
+ }).join('')
+ head.cells[0].innerHTML='Period →<br>Days ↓'
+ head.cells[0].insertAdjacentHTML('afterend','<th>Semester</th><th>Working<br>Hours</th>')
+ times.forEach((t,i)=>head.cells[i+3].innerHTML=t.replace('–','–<wbr>')+'<br>('+(i+1)+')')
+ all.forEach((row,i)=>{
+  const cell=row.cells[0],hours=cell.querySelector('small')?.textContent
+  cell.textContent=days[i]
+  cell.insertAdjacentHTML('afterend',(i?'':'<td rowspan="6">'+sems.map(esc).join('<br><br>')+'</td>')+'<td>'+esc(hours==='Excluded'?'—':hours||rows.filter(x=>x.day===i).reduce((n,x)=>n+x.length,0)+' p')+'</td>')
+ })
+ table.className='week'
+ table.insertAdjacentHTML('afterbegin','<colgroup><col style="width:10%"><col style="width:7%"><col style="width:7%"><col span="10" style="width:7.6%"></colgroup>')
+ const heading=document.createElement('thead')
+ heading.innerHTML='<tr><th colspan="13">'+esc(title)+'</th></tr>'
+ heading.append(head);table.querySelector('thead')?.remove();table.querySelector('colgroup').after(heading)
+ const print=$('official')
+ const departments=[...new Set(rows.map(x=>x.group.includes(':')?x.group.split(':')[0]:'CSE'))]
+ 
+ const program=departments.join(' / ')||'All departments'
+ print.innerHTML=`<div class="brand"><strong>CampusTimetable · Weekly schedule</strong></div>
+ <table class="meta"><tr><th rowspan="2">${lab?'Computer Lab - '+id:esc(mode)}</th><th colspan="2">Timetable · ${esc(program)}</th><th>Weekly schedule</th><th>${mode==='Subjects'?'Scheduled':'Utilization'}</th></tr>
+ <tr><td>${lab?'Lab Name':'View'}</td><td colspan="2">${esc(name)}</td><td>${esc(stats.replace('Mon–Fri hours: ','').replace('Utilisation: ',''))}</td></tr></table>
+ <table class="practice"><tr><th>Sr. No.</th><th>A.Y.</th><th>Subject to Practice</th><th>Semester</th></tr>${practice}</table>`
+ print.append(table)
+ print.insertAdjacentHTML('beforeend','<div class="approval"><b>'+(lab?'Lab-Incharge':'Timetable coordinator')+'</b><div>' + '<b>HOD, '+esc(departments.join(' / '))+'</b></div></div>')
+ print.className=''
+ for(const density of ['','compact','tight']){
+  print.className=density
+  if(mode==='Subjects'&&density!=='tight')continue
+  if(print.scrollHeight<=700)break
+ }
+}
+window.addEventListener('beforeprint',buildPrint)
+window.addEventListener('afterprint',()=>$('official').replaceChildren())
 refresh()
+async function transfer(url,body){
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-SIT':'1'},body:JSON.stringify(body)})
+ if(r.status===401)location.replace('/')
+ if(!r.ok){const msg=await r.json().catch(()=>({}));throw Error(msg.error||'Request failed. Check file size or sign in again.')}
+ last=Date.now()
+ return r
+}
+function saveBlob(blob,name){
+ const link=document.createElement('a'),url=URL.createObjectURL(blob)
+ link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+async function saveSheet(format,button){
+ button.disabled=true
+ try{
+  buildPrint()
+  const root=$('official')
+  const tables=[...root.querySelectorAll('table')].map(t=>[...t.rows].map(r=>[...r.cells].map(c=>[c.innerText,c.colSpan,c.rowSpan,c.tagName==='TH'])))
+  const sign=[...root.querySelector('.approval').children].map(x=>x.innerText)
+  const title=$('title').textContent.replace(/[^a-zA-Z0-9]+/g,'_').slice(0,72)
+  root.replaceChildren()
+  const response=await transfer('/download',{format,tables,sign})
+  saveBlob(await response.blob(),title+'.'+format)
+ }catch(e){alert(e.message)}finally{$('official').replaceChildren();button.disabled=false}
+}
+function chatPanel(){
+ show('Timetable assistant',`<div id="assistant">
+ <small>Administrator · Local session · Review every proposed change before applying it.</small>
+ <div class="quick"></div><div id="thread" role="log" aria-live="polite"></div>
+ <div class="line"><label class="filepick">Attach file <input type=file accept=".csv,.xlsx,.docx,.pdf,.txt" id="attachment"></label>
+ <button id="detach">Remove file</button><button id="samplecsv">CSV template</button></div>
+ <small>Up to 2 MB. Ask “show the file” or “find DBMS in the file”. Use “import file” for a structured table.</small>
+ <form id="composer"><textarea maxlength="1200" rows="2" required aria-label="Your message" id="message" placeholder="Ask about a timetable or request a change…"></textarea><button class=primary id="send">Send</button></form>
+ <small>Enter to send · Shift+Enter for a new line · Closing clears this conversation.</small></div>`)
+ const panel=$('assistant'),thread=$('thread'),file=$('attachment'),msg=$('message'),send=$('send')
+ let ids=[],pending=null
+ const append=(text,cls='reply')=>{const box=document.createElement('div');box.className=cls;box.textContent=text;thread.append(box);thread.scrollTop=thread.scrollHeight;return box}
+ append('Search by subject, room, group or teacher. Use the #ID in a reply to move, update, swap or delete a session. If you found one session, you can refer to it as “it”.')
+ const examples=['Show SEC Tech Test','Show clashes','Move #1 to Monday P9','Add Circuits for ECE:III-A with JK in LAB 15 on Friday P2 for 2 periods','Repair clashes','Import file']
+ for(const text of examples){const b=document.createElement('button');b.textContent=text;b.onclick=()=>{msg.value=text;msg.focus()};panel.querySelector('.quick').append(b)}
+ function clear(){if(pending){pending.disabled=true;pending.textContent='Preview closed';pending=null}}
+ $('detach').onclick=()=>{file.value='';clear()}
+ file.onchange=()=>{clear();if(file.files.length){if(file.files[0].size>2097152){file.value='';append('Choose a file no larger than 2 MB.');return}msg.value='Show the file';msg.focus()}}
+ $('samplecsv').onclick=()=>saveBlob(new Blob(['action,id,course,group,teacher,room,day,start,length,count\r\n'],{type:'text/csv'}),'Timetable_import.csv')
+ msg.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled)$('composer').requestSubmit()}}
+ $('composer').onsubmit=async e=>{
+  e.preventDefault();if(send.disabled||!msg.value.trim())return
+  clear();const message=msg.value.trim(),version=data.version,f=file.files[0]
+  append(message+(f?'\n📎 '+f.name:''),'mine');msg.value='';send.disabled=true;file.disabled=true
+  const wait=append('Checking…')
+  try{
+   let attachment=null
+   if(f){const encoded=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});attachment={name:f.name,data:encoded}}
+   const a=await (await transfer('/chat',{message,version,ids,file:attachment})).json()
+   if(!panel.isConnected)return
+   wait.remove();ids=a.ids||[];append(a.answer)
+   if(a.token){
+    const label=r=>r?'#'+r.id+' '+desc(r)+' · '+r.length+' period(s)':'—'
+    for(const x of a.changes)append((!x.after?'DELETE':!x.before?'ADD':x.direct?'UPDATE':'RELATED MOVE')+'\n'+label(x.before)+'\n→ '+label(x.after),'delta')
+    const b=document.createElement('button');pending=b;b.className='primary';b.textContent='Approve and apply · '+a.changes.length+' session changes'
+    thread.append(b);thread.scrollTop=thread.scrollHeight
+    b.onclick=async()=>{
+     if(!confirm('Apply the full preview, including any related moves or rule changes?'))return
+     b.disabled=send.disabled=true
+     try{await api('apply',{token:a.token,version});b.textContent='Applied';pending=null;await refresh();append('Saved as revision '+data.version+'. Use Planner to undo before the next schedule edit.')}
+     catch(e){append(e.message)}finally{send.disabled=false}
+    }
+   }
+  }catch(e){wait.textContent=e.message||'Could not process this request.';ids=[]}
+  finally{send.disabled=false;file.disabled=false;msg.focus();thread.scrollTop=thread.scrollHeight}
+ }
+ msg.focus()
+}
 </script>
-

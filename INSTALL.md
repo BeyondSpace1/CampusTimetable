@@ -1,13 +1,13 @@
-# CampusTimetable 2.3.0 for Windows
+# CampusTimetable 2.6.0-beta.2 for Windows
 
-[Get the installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/CampusTimetable-2.3.0-Setup.exe) · [Get the ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/CampusTimetable-2.3.0.zip) · [Checksums](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/SHA256SUMS.txt)
+Beta build with fictional examples.
 
 ## Install
 
-1. Download the EXE and SHA256SUMS.txt from the same release. The installer is unsigned. Run the following in PowerShell in Downloads and compare the result with the installer line. Stop if it differs.
+1. Extract the installer and SHA256SUMS.txt from the beta ZIP. The installer is unsigned. Run the following in PowerShell in Downloads and compare the result with the installer line. Stop if it differs.
 
    ```powershell
-   Get-FileHash .\CampusTimetable-2.3.0-Setup.exe -Algorithm SHA256
+   Get-FileHash .\CampusTimetable-2.6.0-beta.2-Setup.exe -Algorithm SHA256
    ```
 
 2. Run the installer. Read the MIT license. **I agree** continues. **Decline** closes the wizard before installing any application files.
@@ -24,7 +24,7 @@ Open **Demo.html** in a modern browser. No Python, sign-in or server is required
 1. Install Python 3.12 with pip, venv and Tcl/Tk. Allow access to your Python package index during first setup. Have a TOTP authenticator ready.
 2. Open **CampusTimetable** on the desktop or under Start → CampusTimetable. With the ZIP, extract everything first and run **Launch.cmd**. Keep this console open.
 3. On first use choose an admin username and a 15–128 character password. Password input stays hidden. Scan the private QR code and enter the six-digit code. If the QR window is unavailable, enter the manual key as a time-based account. Never share the key or QR.
-4. When the server prints its address visit [the local portal](http://127.0.0.1:8765/). Sign in with the next six-digit code. Future launches reuse the database. A new database begins with sample records.
+4. When the server prints its address visit [the local portal](http://127.0.0.1:8765/). Sign in with the next six-digit code. Future launches reuse the database. A new database starts with fictional examples only.
 5. Use **Invite reviewer** for read-only accounts with suggestion tickets. Stop the local server with Ctrl+C before closing the console. Start it once per host.
 
 ## What the folder contains
@@ -34,7 +34,7 @@ Open **Demo.html** in a modern browser. No Python, sign-in or server is required
 | Launch.cmd | First-run setup and subsequent server startup |
 | Setup.cmd / Start.cmd | Configure an administrator or start the configured server separately |
 | Demo.html | Standalone disposable demo |
-| server.py / rules.py / seed.py | Server, conflict checks and initial fictional data |
+| server.py / rules.py / seed.py | Server, conflict checks and fictional examples |
 | welcome.html / index.html | Sign-in and timetable views |
 | requirements.txt / .venv | Dependency list and generated Python environment |
 | campus.db and sidecar files | Private accounts and schedules created on first setup |
