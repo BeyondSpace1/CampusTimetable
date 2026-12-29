@@ -5,14 +5,13 @@
 @media print{header,nav,.ui,dialog,#notice{display:none!important}.print{display:block}body,main,#paper{background:white;width:100%;margin:0;padding:0;border:0;overflow:visible;color:black}body{font-size:10pt}table{min-width:0;margin:4mm 0}td,th,article,th small,small,footer,td.lunch{color:black!important;background:white!important;font-size:8pt}td,th{border:1px solid #555;height:16mm;padding:1px}article{border:0;padding:1px;line-height:1.2}article+article{border-top:1px dotted #777}h1{font-size:16pt}h2{font-size:14pt;margin-bottom:1mm}footer{font-size:9pt}#sign{margin-top:10mm;text-align:center}tr{break-inside:avoid}.dense article{font-size:7pt;line-height:1.05;padding:0;margin:1px}.dense td,.dense th{height:12mm}.dense #sign{margin-top:4mm}.dense article strong{display:inline}.dense article strong:after{content:' '}.dense table{margin:2mm 0}}
 .activity{display:block;background:#e2eff8;color:#154773;font-weight:bold;font-size:11px;line-height:1.16;padding:3px;overflow-wrap:anywhere}
 @media print{.activity{font-size:7pt;color:black;border:1px dotted #777;padding:1px}}
-#paper.subject td,#paper.subject th{height:auto;padding:7px;overflow-wrap:anywhere}
- .subject tr:nth-child(even){background:#f3f7fb}
- .subject td button{padding:4px 10px;color:#096f69;font-weight:bold}
- @media print{#paper.subject td,#paper.subject th{height:auto;padding:1mm;font-size:8pt;line-height:1.1}.subject tr{break-inside:avoid}.subject td button{display:inline!important;padding:0;border:none;color:black;font-size:8pt}.subject #sign{margin-top:3mm}.subject thead{display:table-header-group}}
+#paper.subject td{color:#164566;overflow-wrap:anywhere}
+ .subject tr{break-inside:avoid}
+ @media print{#paper.subject td,#paper.subject th{height:12mm;padding:1px;font-size:7pt}.subject article{font-size:7pt;line-height:1.05;margin:0;padding:1px}.subject #sign{margin-top:3mm}.subject th small{font-size:6.8pt}.subject table{margin:2mm 0}}
  </style>
 <header><b>CT</b><strong>CampusTimetable</strong><span class=push id=role></span><button hidden id=invite>Invite reviewer</button><button id=tickets></button><button id=login></button></header>
 <main><div class="ui" style="border-left:4px solid teal;background:white;padding:14px;margin-bottom:15px"><strong>Offline demo · Fictional data</strong><p>Drag Monday’s Robotics session to an empty slot and save. Try a conflicting time, switch to Faculty or preview A4 printing. Reload to undo all changes.</p>For a saved schedule, close this page and open CampusTimetable from Start or run Launch.cmd. Keep the console open and visit http://127.0.0.1:8765/.</div><div class="line ui"><div><small>SCHEDULING PORTAL</small><h1>Weekly timetable</h1></div><button class=push onclick="refresh()">Refresh</button><button id=toggle>Show periods</button><button id=create class=primary onclick="edit()">+ Add session</button><button onclick="print()">Print / PDF</button></div>
-<nav><div id=tabs></div><select aria-label="Timetable" id=view onchange="draw()"></select><span hidden id=filters><select aria-label="Semester" id=semester onchange="draw()"></select> <select aria-label="Sort by" id=order onchange="draw()"><option value=group>By group</option><option value=time>By day and time</option></select></span><button id=alerts class=push onclick="audit()"></button></nav>
+<nav><div id=tabs></div><select aria-label="Timetable" id=view onchange="draw()"></select><span hidden id=filters><select aria-label="Semester" id=semester onchange="draw()"></select> </span><button id=alerts class=push onclick="audit()"></button></nav>
 <div id=paper><center class=print><h2>CampusTimetable</h2>Weekly schedule</center>
 <div class=line><h1 id=title></h1><span id=stats class=push></span></div><div id=grid></div><footer id=legend></footer><div class=print id=sign>Timetable coordinator ____________________　　　　 Head of department ____________________</div></div>
 <p id=notice></p><small class=ui id=hint></small></main><dialog id=modal></dialog>
@@ -80,27 +79,41 @@ function subjectMenu(previous){
 function subjectReport(){
  const group=subjects[$('view').selectedIndex]||[],sem=$('semester').value
  const rows=data.rows.filter(r=>group.includes(subjectName(r))&&(!sem||semesterOf(r)===sem))
- const byTime=(a,b)=>a.day-b.day||a.start-b.start||a.group.localeCompare(b.group,'en',{numeric:true})
- rows.sort($('order').value==='group'?(a,b)=>a.group.localeCompare(b.group,'en',{numeric:true})||byTime(a,b):byTime)
+ rows.sort((a,b)=>a.group.localeCompare(b.group,'en',{numeric:true})||a.id-b.id)
  $('paper').className='subject'
  $('title').textContent=(group.join(' + ')||'Subjects')+' · '+(sem?'Semester '+sem:'All semesters')
- $('stats').textContent=rows.length+' sessions · '+rows.reduce((n,r)=>n+r.length,0)+' scheduled periods'
- $('notice').textContent=data.admin?'Select a group to edit a session. Use Rooms to drag and drop.':'Select a group to suggest a change.'
- $('legend').textContent='Periods include parallel bookings and Saturday. Room utilisation is calculated separately.  @ = shared option.  ! = potential clash.  Revision '+data.version
- $('grid').innerHTML=rows.length?'<table><thead><tr>'+['Group','Subject','Day','Period','Time','Faculty','Room'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{
-  const end=r.start+r.length-1
-  const cells=[r.course,days[r.day],'P'+r.start+(end===r.start?'':'–P'+end),times[r.start-1].slice(0,5)+'–'+times[end-1].slice(-5),r.teacher,r.room]
-  return '<tr><td><button type="button">'+(issues.some(i=>i.a===r||i.b===r)?'! ':'')+esc(r.group)+'</button></td>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>'
- }).join('')+'</tbody></table>':group.includes('SEC Tech Test')?'<p>No bookings for this selection. SEC Tech Test is separate from SEC test.</p>':'<p>No sessions for this selection.</p>'
- $('grid').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>data.admin?edit(rows[i]):suggest(desc(rows[i])))
+ const periods=rows.reduce((n,r)=>n+r.length,0)
+ $('stats').textContent=rows.length+' session'+(rows.length===1?'':'s')+' · '+periods+' scheduled period'+(periods===1?'':'s')
+ $('notice').textContent=rows.length?(data.admin?'Drag a session to move it or select a cell to edit or add.':'Select a session to suggest a change.'):'No bookings for this selection.'
+ $('legend').textContent='Scheduled periods include parallel groups and Saturday. Room utilisation is calculated separately.  ! = potential clash.  Revision '+data.version
+ let html='<table><thead><tr><th>Day</th>'+times.map((t,i)=>'<th>P'+(i+1)+'<small>'+t+'</small></th>').join('')+'</tr></thead><tbody>'
+ days.forEach((day,d)=>{
+  html+='<tr><th scope="row">'+day+'</th>'
+  const slots=times.map((_,i)=>rows.filter(r=>r.day===d&&r.start<=i+1&&i+1<r.start+r.length))
+  for(let i=0;i<slots.length;){
+   const cell=slots[i]
+   let end=i+1
+   while(merged&&cell.length&&end<slots.length&&slots[end].length===cell.length&&cell.every((r,j)=>r===slots[end][j]))end++
+   html+='<td data-d="'+d+'" data-p="'+(i+1)+'" colspan="'+(end-i)+'">'
+   if(cell.length&&group.length>1&&cell.every(r=>r.course===cell[0].course))html+='<b>'+esc(cell[0].course)+'</b>'
+   for(const r of cell){
+    const flag=issues.some(x=>x.a===r||x.b===r)?'! ':''
+    const label=cell.some(x=>x.course!==r.course)?r.course+' · ':''
+    html+='<article data-id="'+r.id+'" draggable="'+data.admin+'" class="'+esc(semesterOf(r).toLowerCase())+'"><strong>'+esc(flag+label+r.group)+'</strong>'+esc([r.room,r.teacher].filter(v=>v!=='-').join(' · '))+'</article>'
+   }
+   html+='</td>';i=end
+  }
+  html+='</tr>'
+ })
+ $('grid').innerHTML=html+'</tbody></table>'
+ bindGrid()
 }
-
 function menu(m,v){
  mode=m
  $('tabs').innerHTML=['Rooms','Faculty','Sections','Batches','Subjects'].map(t=>'<button class="'+(m===t?'active':'')+'" onclick="menu(this.textContent)">'+t+'</button>').join(' ')
  const report=m==='Subjects'
  $('filters').hidden=!report
- $('toggle').hidden=report
+ $('toggle').hidden=false
  $('hint').hidden=report
  if(report)return subjectMenu(v)
  let choices=[...new Set(data.rows.flatMap(values))].filter(x=>x!='-'&&(m!='Batches'||section(x)!=x)&&(m!='Sections'||!x.includes('@'))).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
@@ -128,9 +141,9 @@ function countsForHours(r){
  return !['activities','sports/src/edc/innovation/library','service learning','service-learning'].includes(name)
 }
 function draw(){
- if(mode==='Subjects')return subjectReport()
  $('toggle').textContent=merged?'Show periods':'Merge sessions'
 
+ if(mode==='Subjects')return subjectReport()
  let v=$('view').value,sem=v.split('-')[0],sec=['Sections','Batches'].includes(mode)
  let rows=data.rows.filter(r=>values(r).includes(v)||sec&&(r.group===section(v)||r.group.startsWith(sem+'-@')))
  $('paper').className=sec?'dense':''
@@ -179,7 +192,10 @@ function draw(){
    }
   }
  }
- document.querySelectorAll('td').forEach(td=>{
+ bindGrid()
+}
+function bindGrid(){
+ document.querySelectorAll('#grid td').forEach(td=>{
  let d=+td.dataset.d,p=+td.dataset.p
  const target=e=>p+Math.max(0,Math.min(td.colSpan-1,Math.floor((e.clientX-td.getBoundingClientRect().left)*td.colSpan/td.getBoundingClientRect().width)))
  td.onclick=e=>data.admin?edit(null,d,target(e)):suggest(days[d]+' P'+target(e))

@@ -1,10 +1,10 @@
 # CampusTimetable
 
-[![Version](https://img.shields.io/badge/release-v2.2.3-12675f)](https://github.com/BeyondSpace1/CampusTimetable/releases/tag/v2.2.3) [![License](https://img.shields.io/badge/license-MIT-345488)](LICENSE) [![Contributions](https://img.shields.io/badge/contributions-welcome-7643aa)](CONTRIBUTING.md)
+[![Version](https://img.shields.io/badge/release-v2.3.0-12675f)](https://github.com/BeyondSpace1/CampusTimetable/releases/tag/v2.3.0) [![License](https://img.shields.io/badge/license-MIT-345488)](LICENSE) [![Contributions](https://img.shields.io/badge/contributions-welcome-7643aa)](CONTRIBUTING.md)
 
 **One weekly schedule for every lab, teacher and section.** Move a practical once and print the updated sheets from the same record. Runs locally with Python, Flask and SQLite.
 
-[Windows installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.3/CampusTimetable-2.2.3-Setup.exe) · [Project ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.3/CampusTimetable-2.2.3.zip) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/BeyondSpace1/CampusTimetable/issues/new)
+[Windows installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/CampusTimetable-2.3.0-Setup.exe) · [Project ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/CampusTimetable-2.3.0.zip) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/BeyondSpace1/CampusTimetable/issues/new)
 
 ## Try it in five minutes
 
@@ -39,11 +39,11 @@ Use the exact local URL printed in the console. Headless setup can display a pri
 
 </details>
 
-## Subject schedules on main
+## Weekly subject timetables
 
-Choose **Subjects** to see sessions by group or by day and time. Filter by semester and print the result in landscape. Related subjects can be selected together or individually. For example, SEC Tech, SEC test and SEC Tech Test are distinct. Where SEC Tech exists, its separate test option is available even before the first booking. Select it and use **+ Add session** as an administrator when the schedule is available.
+Choose **Subjects** to see Monday through Saturday against periods P1–P10. Parallel groups share a cell. Switch between merged sessions and individual periods. Filter by semester and print the result in landscape. Related subjects can be selected together or individually. For example, SEC Tech, SEC test and SEC Tech Test are distinct. Where SEC Tech exists, its separate test option is available even before the first booking. Select it and use **+ Add session** as an administrator when the schedule is available.
 
-Scheduled periods include parallel sessions and Saturdays. Empty options do not reserve a room or add hours. The room utilisation rules below still apply. The v2.2.3 installer predates this feature.
+Scheduled periods include parallel sessions and Saturdays. Empty options do not reserve a room or add hours. The room utilisation rules below still apply.
 
 ## Teaching hours and utilisation
 
@@ -100,4 +100,5 @@ CampusTimetable credits two equal contributors to its first public release.
 
 - **[BeyondSpace1](https://github.com/BeyondSpace1) · Creator and maintainer** — Defined the scheduling workflows, guided design decisions, tested the app and reported issues.
 - **ChatGPT by OpenAI · AI development assistant** — Helped design and implement the app, test scheduling rules, troubleshoot setup and prepare documentation and release packages.
+
 

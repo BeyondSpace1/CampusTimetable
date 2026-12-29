@@ -1,13 +1,13 @@
-# CampusTimetable 2.2.3 for Windows
+# CampusTimetable 2.3.0 for Windows
 
-[Get the installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.3/CampusTimetable-2.2.3-Setup.exe) · [Get the ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.3/CampusTimetable-2.2.3.zip) · [Checksums](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.2.3/SHA256SUMS.txt)
+[Get the installer](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/CampusTimetable-2.3.0-Setup.exe) · [Get the ZIP](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/CampusTimetable-2.3.0.zip) · [Checksums](https://github.com/BeyondSpace1/CampusTimetable/releases/download/v2.3.0/SHA256SUMS.txt)
 
 ## Install
 
 1. Download the EXE and SHA256SUMS.txt from the same release. The installer is unsigned. Run the following in PowerShell in Downloads and compare the result with the installer line. Stop if it differs.
 
    ```powershell
-   Get-FileHash .\CampusTimetable-2.2.3-Setup.exe -Algorithm SHA256
+   Get-FileHash .\CampusTimetable-2.3.0-Setup.exe -Algorithm SHA256
    ```
 
 2. Run the installer. Read the MIT license. **I agree** continues. **Decline** closes the wizard before installing any application files.
@@ -42,3 +42,8 @@ Open **Demo.html** in a modern browser. No Python, sign-in or server is required
 | Uninstall.exe | Installer only. Removes installed program files and managed shortcuts |
 
 If the browser cannot connect, check that the console is still open and that port 8765 is available. If Python is missing, install it and reopen the shortcut. Use Configure for an additional administrator. On uninstall, database and environment files remain. Keep them private. See [security guidance](SECURITY.md) before any LAN deployment.
+
+
+## Upgrade
+
+Stop the server and back up the full application folder before updating. Select the existing installer folder or copy the ZIP contents into the existing application folder. Retain campus.db, its sidecars, and .venv. Launch once and refresh with Ctrl+F5. Check the schedule and accounts before retiring the backup.

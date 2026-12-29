@@ -1,6 +1,6 @@
-# Unreleased
+# v2.3.0 · Weekly subject timetables
 
-Add printable subject schedules, semester filters and sorting by time or group. Keep SEC Tech Test separate from SEC test. Unscheduled tests contribute no hours.
+Browse individual and combined subjects by semester in a Monday–Saturday grid. Parallel groups share a cell. Merged periods, editing, suggestions, drag and drop, and landscape printing work in the subject view. SEC Tech Test is distinct from SEC test. Subject totals count parallel bookings independently of room utilisation.
 
 # v2.2.3 · Eight-hour daily cap
 
@@ -32,4 +32,5 @@ The 2.x line continues the private prototype. This release adds QR-based admin e
 - Start with 33 fictional records. No campus records or accounts are distributed.
 
 The unsigned Windows installer requires Python 3.12 and first-run package access. The ZIP includes the same application and build source. Windows installation and campus LAN deployment still require on-device validation.
+
 
